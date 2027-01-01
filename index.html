@@ -422,6 +422,28 @@ textarea.inp{font-size:16px}
   .withpanel #main > #board{right:252px}
   .withpanel #calpanel{width:246px}
 }
+/* Zeit und Titel untereinander, damit auf dem iPad auch drei Wochen Platz haben. */
+.compactcal #main > #board{right:218px}
+.compactcal #calpanel{width:212px}
+.compactcal #calpanel .cev,.compactcal #calpanel .cev > span{display:block;width:100%}
+.compactcal #calpanel .ct{margin:0 0 3px;padding:0}
+#calpanel .cl{word-wrap:break-word}
+.tightweek .dh{font-size:13px}
+.tightweek .c.today .box{width:36px;height:36px}
+.tightweek .box{font-size:19px;border-width:2px;border-radius:7px}
+.tightweek .c.lock .box:after{font-size:10px;right:-4px;bottom:-6px}
+.tightweek .pigrow .pinfo{margin-left:4px}
+.tightweek .pigrow .pinfo .btn{padding:0 8px}
+.tightweek .pigrow .amount{font-size:22px}
+/* Wenn selbst die schmale Spalte nicht passt, Termine über dem Raster lassen. */
+.calband #main > #board{top:116px;right:0}
+.calband #calpanel{left:0;bottom:auto;width:auto;height:104px;margin-left:6px;display:block}
+.calband #calpanel .calhead{position:absolute;top:0;left:0;width:192px}
+.calband #calpanel .calfoot{position:absolute;left:0;bottom:0;width:192px;padding:0 4px 6px}
+.calband #calpanel .callist{position:absolute;left:192px;right:0;top:0;bottom:0;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:7px 0}
+.calband #calpanel .cev{display:inline-block;width:216px;height:88px;margin:0 6px 0 0;vertical-align:top;overflow:hidden}
+.calband #calpanel .cev > span{display:block;width:100%;margin:0}
+.calband #calpanel .cn,.calband #calpanel .cl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #app.tablet{display:block}
 .tablet #main{position:absolute;left:0;right:0;bottom:0;top:64px;height:auto;display:block}
 .tablet #main > #board{display:block}
@@ -467,7 +489,7 @@ textarea.inp{font-size:16px}
    Konstanten
    ===================================================================== */
 var STORE_KEY = 'haushaltsplaner.v2';
-var APP_VERSION = '1.12';
+var APP_VERSION = '1.13';
 var UNLOCK_MS = 120000;           /* PIN-Entsperrung: 2 Minuten */
 var PIN_MAX_FAILS = 5;
 var PIN_BLOCK_MS = 30000;
@@ -1180,6 +1202,10 @@ function layoutVars(nProfiles) {
   return taskW;
 }
 
+function showCalPanel(width) {
+  return calActive() && width >= 700 && (width >= 900 || width <= window.innerHeight);
+}
+
 function renderBoard() {
   if (!data) return;
   var head = $('ghead'), body = $('gbody'), foot = $('gfoot'), extra = $('gextra');
@@ -1190,9 +1216,15 @@ function renderBoard() {
   ui.mobile = aw < 700;
   var acls = ui.mobile ? 'mobile' : 'tablet';
   cal.wasActive = calActive();
-  /* Bei drei Kindern auf dem iPad lieber den Kalenderknopf als zu schmale Felder. */
-  var panel = aw >= 900 && (profs.length <= 2 || aw - 274 - 80 >= 44 * 7 * profs.length);
-  if (cal.wasActive) acls += ' calon' + (panel ? ' withpanel' : '');
+  if (cal.wasActive) acls += ' calon';
+  /* Auf kleinen Querformat-Bildschirmen bleibt der Kalenderknopf. */
+  if (showCalPanel(aw)) {
+    acls += ' withpanel';
+    /* 80 px für Aufgaben und Ränder. Je Kind heute 44 px, sonst mindestens 30 px. */
+    if (aw - 80 - (aw <= 970 ? 252 : 274) < profs.length * 7 * 44) {
+      acls += aw - 80 - 218 >= profs.length * (44 + 6 * 30) ? ' compactcal' : ' calband';
+    }
+  }
   $('app').className = acls;
   $('banks').className = data.profiles.length ? 'available' : '';
   scheduleFit();
@@ -1215,7 +1247,13 @@ function renderBoard() {
   if (ui.mobile) { renderMobile(profs, dates); return; }
 
   var taskWidth = layoutVars(profs.length);
-  var cols = taskWidth + 'px repeat(' + (profs.length * 7) + ', minmax(0,1fr))';
+  var tight = $('app').classList.contains('withpanel') &&
+    ($('board').clientWidth - 12 - taskWidth) < profs.length * 7 * 44;
+  $('board').classList.toggle('tightweek', tight);
+  var week = dates.map(function (d) {
+    return tight && d === ui.today ? '44px' : 'minmax(0,1fr)';
+  }).join(' ');
+  var cols = taskWidth + 'px repeat(' + profs.length + ', ' + week + ')';
   head.style.gridTemplateColumns = cols;
   body.style.gridTemplateColumns = cols;
   /* Die Sparschweine unabhängig vom Aufbau der einzelnen Aufgaben zeichnen. */
@@ -1239,7 +1277,7 @@ function renderBoard() {
       head.appendChild(h('div', {
         class: 'dh' + (di === 0 ? ' pstart' : '') + (d === ui.today ? ' today' : ''),
         style: { 'grid-column': String(2 + pi * 7 + di) }
-      }, [h('b', null, DAYS[di]), fmtDM(d)]));
+      }, [h('b', null, DAYS[di]), tight ? String(+d.slice(8)) + '.' : fmtDM(d)]));
     });
   });
 
@@ -2924,7 +2962,9 @@ var resizeTimer = null;
 var boardWidth = 0;
 function resizeBoard() {
   if (!data) return;
-  if ($('app').clientWidth !== boardWidth) {
+  var width = $('app').clientWidth;
+  var panel = showCalPanel(width);
+  if (width !== boardWidth || panel !== $('app').classList.contains('withpanel')) {
     renderBoard();
     cal.views.slice().forEach(function (fn) { fn(); });
   } else scheduleFit();
