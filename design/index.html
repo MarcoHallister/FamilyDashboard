@@ -462,12 +462,11 @@ body:not(.wide) .calov{bottom:60px}
 #clock{float:left;height:48px;line-height:48px;white-space:nowrap;font-size:19px;font-weight:600}
 #clock b{float:right;font-weight:600;margin-left:12px;padding-left:12px;position:relative}
 #clock b:before{content:"";position:absolute;left:0;top:15px;height:18px;border-left:1px solid #cfd3de}
-#weeknav,#calslot,#taskseg,#lockind{float:right}
+#weeknav,#calslot,#lockind{float:right}
 #weeknav{margin:0;height:48px}
-#taskseg{margin:2px 0 2px 10px}
 #lockind{margin:2px 8px 0 0}
 #lockind button{min-height:44px;border-radius:22px;padding:0 14px}
-.calview #weeknav,.calview #taskseg{display:none}
+.calview #weeknav{display:none}
 .navbtn{border:1px solid var(--line);border-radius:22px;min-height:44px;min-width:44px;font-size:14px;font-weight:600}
 .calbar{border:0;padding:0;height:48px;flex-wrap:nowrap}
 .calnav .btn{min-height:44px;min-width:44px;border-radius:22px;border-color:var(--line);font-size:14px;padding:0 13px;margin:0 2px}
@@ -514,20 +513,14 @@ body:not(.wide) .calov{bottom:60px}
 .cev.now .ct,.cev.now .cl{color:var(--ink)}
 .agd{color:var(--ink)}
 
-/* Aufgaben: weiße Spalten, Farbe nur am Haken */
+/* Aufgaben auf dem Handy */
 .tablet #gscroll,.tablet #gfoot{left:14px;right:14px}
-.cardsview #gbody{display:flex;flex-wrap:wrap;align-items:flex-start;border-top:1px solid var(--line)}
-.cardsview .mcard{flex:1 1 150px;min-width:0;margin:0;border-radius:0;border-right:1px solid var(--line)}
-.cardsview .mcard:last-child{border-right:0}
 .mcard{box-shadow:none;border-radius:0;margin:0;border-bottom:1px solid var(--line)}
-.cardsview .mcard{border-bottom:0}
 .mhead{padding:8px 10px;min-height:60px}
 .mhead .avatar{width:32px;height:32px;font-size:16px}
-.cardsview .mhead .avatar,.cardsview .mhead .mname{display:none}
 .mname{color:var(--ink);font-size:17px;font-weight:600}
 .mprog,.mbar{display:none}
 .mcard .pf{background:none;border:0;padding:0;display:block;white-space:nowrap;flex:0 0 auto}
-.cardsview .mcard .pf{margin:0 auto}
 .mcard .pigwrap,.mcard .pinfo{display:inline-block;vertical-align:middle}
 .mcard .pigwrap{width:60px;height:46px}
 .mcard .pigwrap .pig{transform:scale(.6);transform-origin:0 0;-webkit-transform:scale(.6);-webkit-transform-origin:0 0}
@@ -547,7 +540,6 @@ body:not(.wide) .calov{bottom:60px}
 .mrow.done .box{background:var(--pc);border-color:var(--pc)}
 .mrow.done .ticon{opacity:.4}
 .mrow.lock .box:after{right:-6px;bottom:-7px;font-size:12px}
-.cardsview .mactions{max-width:420px;margin-top:10px}
 
 /* Aufgaben: Woche */
 .ph{font-size:15px;font-weight:600}
@@ -571,7 +563,7 @@ body:not(.wide) .calov{bottom:60px}
 
 /* Handy */
 .mobile #top{padding:6px 8px 0}
-.mobile #clock,.mobile #taskseg{display:none}
+.mobile #clock{display:none}
 .mobile #weeknav{float:none;display:flex}
 .mobile.calview #weeknav{display:none}
 .mobile #lockind{float:none;position:absolute;right:8px;top:6px;margin:0}
@@ -600,6 +592,21 @@ body:not(.wide) .calov{bottom:60px}
 .mobile .person .avatar{width:24px;height:24px;font-size:13px}
 .mobile .person .pname{font-size:14px;margin-left:5px}
 .mobile .person .pcount{font-size:13px;margin-left:4px}
+
+/* Handy: ein ruhiger Kreis je Aufgabe */
+.mgrid{padding:0 8px 12px;grid-gap:18px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mrow{display:block;border:0;min-height:0;text-align:center}
+.spot{position:relative;width:68px;height:68px;margin:0 auto}
+.mcheck{display:block;width:68px;height:68px;border-radius:50%;background:var(--dim);padding:0;text-align:center}
+.mcheck .ticon.emo,.mcheck .ticon.ini{width:44px;height:44px;vertical-align:middle}
+.mcheck .ticon.emo{font-size:31px}
+.mrow.done .mcheck{background:var(--pcl)}
+.mrow.done .ticon{opacity:.28}
+.mrow .box,.mrow.done .box{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border:2px solid #fff;font-size:14px;margin:0;pointer-events:none}
+.mrow.lock .box:after{content:none}
+.mrow.lock .mcheck,.mrow.fut .mcheck{opacity:.5}
+.manage{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;min-height:44px;padding:0 16px}
+.mobile .mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -607,7 +614,6 @@ body:not(.wide) .calov{bottom:60px}
   <header id="top">
     <div id="clock"></div>
     <div id="calslot"></div>
-    <div id="taskseg" class="calseg"><button id="segday">Tag</button><button id="segwk">Woche</button></div>
     <div id="weeknav">
       <button class="navbtn" id="prevw" aria-label="Vorherige Woche">&#9664;</button>
       <div id="weeklabel"></div>
@@ -656,7 +662,7 @@ var STORE_KEY = 'haushaltsplaner.design.v2';
     });
   } catch (e) { /* ohne Speicher: leer starten */ }
 })();
-var APP_VERSION = 'Design-Vorschau 3 (Basis 1.14)';
+var APP_VERSION = 'Design-Vorschau 5 (Basis 1.14)';
 var UNLOCK_MS = 120000;           /* PIN-Entsperrung: 2 Minuten */
 var PIN_MAX_FAILS = 5;
 var PIN_BLOCK_MS = 30000;
@@ -829,7 +835,7 @@ function toast(msg) {
    ===================================================================== */
 var data = null;
 var ui = {
-  view: 'cal', week: false, focus: null, today: todayStr(), weekOffset: 0, unlockedUntil: 0,
+  view: 'cal', focus: null, today: todayStr(), weekOffset: 0, unlockedUntil: 0,
   lsOk: true, idbOk: false, pinFails: 0, pinBlockedUntil: 0
 };
 
@@ -1385,14 +1391,16 @@ function layoutVars(nColumns) {
 
 function showCalPanel() { return false; }   /* der Kalender ist hier eine eigene Ansicht */
 
+/* Die Woche bleibt, solange jedes Feld mindestens 36 px breit ist. Sonst zeigt dasselbe Raster nur einen Tag.
+   84 px Menü, 28 px Rand, 12 px Innenabstand, 68 px Aufgabenspalte. */
+function weekFits(width, nProfiles) { return width - 192 >= nProfiles * 7 * 36; }
+
 /* --- Hauptmenü --- */
 var closeCalView = null;
 function markNav() {
   $('navcal').className = closeCalView ? 'on' : '';
   $('navtasks').className = closeCalView ? '' : 'on';
   $('navcal').style.display = calActive() ? '' : 'none';
-  $('segday').className = ui.week ? '' : 'on';
-  $('segwk').className = ui.week ? 'on' : '';
 }
 function setView(v, keep) {
   var same = ui.view === v;
@@ -1418,15 +1426,15 @@ function renderBoard() {
   ui.mobile = aw < 700;
   var showCal = ui.view === 'cal' && calActive();
   if (!showCal && closeCalView) closeCalView();
-  ui.cards = ui.mobile || !ui.week;
+  ui.cards = ui.mobile;
+  ui.dayView = !ui.mobile && !weekFits(aw, profs.length);
   document.body.className = ui.mobile ? '' : 'wide';
   boardWidth = aw;
   var acls = ui.mobile ? 'mobile' : 'tablet';
   cal.wasActive = calActive();
   if (cal.wasActive) acls += ' calon';
   if (showCalPanel(aw)) acls += ' withpanel';
-  if (ui.cards && !ui.mobile) acls += ' cardsview';
-  ui.dayView = ui.cards && !ui.mobile;
+  if (ui.dayView) dates = [curSelDay(dates)];
   renderWeekNav();
   $('app').className = acls;
   $('banks').disabled = !data.profiles.length;
@@ -1585,11 +1593,10 @@ function renderMobile(profs, dates) {
     items.forEach(function (it) {
       var t = it.t, info = it.info;
       var cls = 'mrow' + (info.done ? ' done' : ' open') + (info.rel === 'future' ? ' fut' : '') + (info.rel === 'past' && !isUnlocked() ? ' lock' : '');
-      tiles.appendChild(h('div', { class: cls }, [
-        h('button', { class: 'minfo', 'data-task': t.id, title: t.title, 'aria-label': 'Aufgabe ' + t.title + ' öffnen' }, taskIcon(t.icon, t.title)),
-        h('button', { class: 'mcheck', 'data-t': t.id, 'data-p': p.id, 'data-d': sel, 'aria-label': t.title + (info.done ? ', erledigt' : ', offen') },
-          h('span', { class: 'box' }, info.done ? '✓' : ''))
-      ]));
+      tiles.appendChild(h('div', { class: cls }, h('div', { class: 'spot' }, [
+        h('button', { class: 'mcheck', 'data-t': t.id, 'data-p': p.id, 'data-d': sel, title: t.title, 'aria-label': t.title + (info.done ? ', erledigt' : ', offen'), 'aria-pressed': info.done ? 'true' : 'false' }, taskIcon(t.icon, t.title)),
+        info.done ? h('span', { class: 'box', 'aria-hidden': 'true' }, '✓') : null
+      ])));
     });
     if (items.length) card.appendChild(tiles);
     if (!items.length) card.appendChild(h('div', { class: 'mempty' }, data.tasks.length ? 'Nichts geplant 🎈' : 'Noch keine Aufgaben angelegt.'));
@@ -1599,10 +1606,7 @@ function renderMobile(profs, dates) {
   if (!data.tasks.length) {
     extra.appendChild(h('div', { class: 'mactions' }, h('button', { class: 'btn', onclick: function () { requirePin(createSampleTasks); } }, 'Standardaufgaben anlegen')));
   }
-  extra.appendChild(h('div', { class: 'mactions' }, [
-    h('button', { class: 'btn', onclick: openTaskList }, 'Alle Aufgaben'),
-    h('button', { class: 'btn primary', onclick: function () { requirePin(function () { openTaskMask(null); }); } }, '+ Neue Aufgabe')
-  ]));
+  extra.appendChild(h('button', { class: 'manage', onclick: openTaskList }, 'Aufgaben verwalten'));
   extra.appendChild(h('div', { class: 'ver' }, APP_VERSION));
 }
 
@@ -3236,8 +3240,6 @@ $('nextw').addEventListener('click', function () { shiftDay(ui.dayView ? 1 : 7);
 $('todayw').addEventListener('click', function () { ui.weekOffset = 0; ui.selDay = ui.today; renderWeekNav(); renderBoard(); });
 $('navcal').addEventListener('click', function () { setView('cal'); });
 $('navtasks').addEventListener('click', function () { setView('tasks'); });
-$('segday').addEventListener('click', function () { ui.week = false; setView('tasks', true); });
-$('segwk').addEventListener('click', function () { ui.week = true; setView('tasks', true); });
 $('gear').addEventListener('click', function () { requirePin(openSettings, 'Einstellungen'); });
 
 var resizeTimer = null;

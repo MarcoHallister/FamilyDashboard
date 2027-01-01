@@ -17,9 +17,11 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 |---|---|---|---|
 | Neues Design als getrennte Vorschau | `apt/zen-faraday-w9l6k1` | `design/index.html`, `tests/design.test.js` | 01.01.2027 |
 
-**Stand der Vorschau (Entwurf 3):** gebaut und getestet, wartet auf Rückmeldung, noch nicht auf `main`.
+**Stand der Vorschau (Entwurf 5):** gebaut und getestet, wartet auf Rückmeldung, noch nicht auf `main`.
 - Start mit der Kalenderwoche, umschaltbar auf Monat. Ohne verbundenen Kalender startet die App mit den Aufgaben.
-- Menü: Kalender, Aufgaben (Tag oder Woche), Sparen (mit Auszahlung), Optionen. Auf dem Handy unten.
+- Menü: Kalender, Aufgaben, Sparen (mit Auszahlung), Optionen. Auf dem Handy unten.
+- Aufgaben: Wochenraster. Werden die Felder schmaler als 36 px, zeigt dasselbe Raster nur einen Tag. Symbol antippen zeigt Details.
+- Handy: Tagesleiste und ein Kreis je Aufgabe, direkt antippen hakt ab.
 - Personenleiste mit erledigten und fälligen Aufgaben. Antippen zeigt nur diese Person. Pins entfallen.
 - Steht der Name eines Kindes im Termintitel, bekommt der Termin dessen Farbe, sonst neutral grau.
 - Profilfotos unter Optionen, verkleinert und nur lokal gespeichert, in Backups enthalten.
@@ -37,6 +39,7 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 | 01.01.2027 | Eine gemeinsame Version für alle Geräte, kein zweites Repo |
 | 01.01.2027 | Passt die Woche nicht neben den Kalender, zeigt das Raster nur den aktuellen Tag |
 | 01.01.2027 | Neues Design: **Der Kalender ist die Hauptansicht.** Ruhig, viel Weiß, Menü links, Personenleiste oben, Termine als Pastellblöcke. Nicht bunt, nicht überladen |
+| 01.01.2027 | Neues Design: keine eigene Tagesansicht für Aufgaben, sie war zu unruhig. Die Woche bleibt und reduziert sich nur bei zu vielen Profilen auf einen Tag |
 | 01.01.2027 | Profilfotos gewünscht. Kein Wetter, Essensplan vorerst nicht |
 
 ## Plan

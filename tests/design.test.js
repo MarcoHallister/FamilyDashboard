@@ -15,10 +15,10 @@ after(() => browser.close());
 afterEach(async () => { if (ctx) await ctx.close(); ctx = null; assert.deepEqual(errors || [], []); });
 
 function seed(n, tasks) {
-  const names = ['Anna', 'Ben', 'Leah', 'Max'].slice(0, n), ids = [...Array(tasks).keys()];
+  const names = ['Anna', 'Ben', 'Leah', 'Max', 'Mia'].slice(0, n), ids = [...Array(tasks).keys()];
   return { version: 2, savedAt: 1,
     settings: { pinHash: crypto.createHash('sha256').update('s:1234').digest('hex'), pinSalt: 's', piggyFull: 20 },
-    profiles: names.map((name, i) => ({ id: 'p' + i, name, color: ['#e4572e', '#2f6fde', '#2e9b57', '#9b51e0'][i], pinned: true, payouts: [] })),
+    profiles: names.map((name, i) => ({ id: 'p' + i, name, color: ['#e4572e', '#2f6fde', '#2e9b57', '#9b51e0', '#f08a24'][i], pinned: true, payouts: [] })),
     tasks: ids.map((i) => ({ id: 't' + i, title: 'Aufgabe ' + i, icon: '📚', value: 0.2, order: i })),
     assignments: ids.flatMap((i) => names.map((_, k) => ({ id: 'a' + k + '-' + i, taskId: 't' + i, profileId: 'p' + k, schedule: { type: 'weekdays', days: [1, 2, 3, 4, 5, 6, 7] } }))),
     completions: [] };
@@ -35,18 +35,21 @@ async function open(size, { kids = 3, tasks = 12, cal = true, view = 'tasks' } =
     if (c) localStorage.setItem('haushaltsplaner.cal', JSON.stringify({ mode: 'demo', view: 'month' }));
   }, [REAL, JSON.stringify(seed(kids, tasks)), cal]);
   await page.goto(url); await page.clock.resume();
-  await page.waitForSelector(cal ? '.calbody > *' : '.mcard');
-  if (cal && view === 'tasks') { await page.click('#navtasks'); await page.waitForSelector('.mcard'); }
+  await page.waitForSelector(cal ? '.calbody > *' : TASK);
+  if (cal && view === 'tasks') { await page.click('#navtasks'); await page.waitForSelector(TASK); }
   await page.waitForTimeout(150);
   return page;
 }
+const TASK = '#gbody [data-d]';
+/* Feld eines Kindes am Tag: Raster (Tablet) oder Kreis (Handy) */
+const field = (page, kid, day) => page.locator(`#gbody [data-t="t0"][data-p="p${kid}"][data-d="${day || TODAY}"]`);
 const pin = async (page) => { for (const c of ['1', '2', '3', '4', 'OK']) await page.locator('.pad button', { hasText: new RegExp('^' + c + '$') }).click(); };
 
 describe('Getrennte Daten', () => {
   test('startet mit einer Kopie, echte Daten bleiben beim Abhaken unverändert', async () => {
     const page = await open('ipadQuer');
     const before = await page.evaluate((k) => localStorage.getItem(k), REAL);
-    await page.locator('.mcheck').first().click();
+    await field(page, 0).click();
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), REAL), before);
     assert.equal(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).completions.length, MINE), 1);
   });
@@ -83,12 +86,12 @@ describe('Kalender als Hauptansicht', () => {
     assert.equal(await page.locator('.calbody, .calbar').count(), 0);
     await page.click('#navcal'); await page.click('#navcal');
     assert.equal(await page.locator('.calbody').count(), 1); assert.equal(await page.locator('.calbar').count(), 1);
-    assert.equal(await page.locator('.mcard').count(), 0);
+    assert.equal(await page.locator(TASK).count(), 0);
   });
   test('ohne Kalender startet die App mit den Aufgaben, der Menüpunkt fehlt', async () => {
     const page = await open('ipadQuer', { cal: false });
     assert.equal(await page.locator('#navcal').isVisible(), false);
-    assert.equal(await page.locator('.mcard').count(), 3);
+    assert.equal(await page.locator('.dh').count(), 21);
   });
   test('Dauerbetrieb: Uhr läuft, nach dem Wochenwechsel zeigt der Kalender die neue Woche', async () => {
     const page = await open('ipadQuer', { view: 'cal' });
@@ -98,40 +101,42 @@ describe('Kalender als Hauptansicht', () => {
   });
 });
 describe('Aufgaben', () => {
-  for (const size of ['ipadQuer', 'ipadHoch', 'fire']) {
-    test(`Tag [${size}]: je Kind eine Spalte, Sparschwein sichtbar, große Tippflächen`, async () => {
-      const page = await open(size);
-      const r = await page.evaluate(() => {
-        const b = (e) => e.getBoundingClientRect(), cards = [...document.querySelectorAll('.mcard')];
-        return { n: cards.length, row: cards.every((c) => b(c).top === b(cards[0]).top),
-          inside: [...document.querySelectorAll('.pinfo,.mrow')].every((e) => { const c = b(e.closest('.mcard')); return b(e).left >= c.left && b(e).right <= c.right + 1; }),
-          pig: [...document.querySelectorAll('.mcard .pig')].every((e) => b(e).width > 40 && b(e).bottom < innerHeight),
-          tap: [...document.querySelectorAll('.mcheck')].every((e) => b(e).width >= 44 && b(e).height >= 44) };
-      });
-      assert.deepEqual(r, { n: 3, row: true, inside: true, pig: true, tap: true });
-    });
-  }
-  test('iPad quer: zwölf Aufgaben je Kind passen ohne Scrollen ins Bild', async () => {
-    const page = await open('ipadQuer');
-    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.mrow')].every((e) => e.getBoundingClientRect().bottom <= innerHeight)));
+  test('Woche, solange sie passt, sonst nur heute: je nach Gerät und Zahl der Profile', async () => {
+    for (const [size, kids, cols] of [['ipadQuer', 3, 21], ['ipadQuer', 4, 4], ['ipadHoch', 2, 14], ['ipadHoch', 3, 3], ['fire', 3, 21], ['fire', 5, 5]]) {
+      if (ctx) await ctx.close();
+      const page = await open(size, { kids });
+      assert.equal(await page.locator('.dh').count(), cols, size + ' mit ' + kids);
+      const r = await page.evaluate(() => ({ breit: [...document.querySelectorAll('.c')].every((e) => e.offsetWidth >= 36), rechts: document.querySelector('#gbody').getBoundingClientRect().right <= innerWidth,
+        schwein: [...document.querySelectorAll('.pigrow .pig')].map((e) => { const b = e.getBoundingClientRect(); return b.width > 40 && b.bottom <= innerHeight; }) }));
+      assert.deepEqual(r, { breit: true, rechts: true, schwein: Array(kids).fill(true) }, size + ' mit ' + kids);
+      if (cols === kids) assert.equal(await page.locator('.dh.today').count(), kids);
+    }
   });
-  test('Woche zeigt bei drei Kindern alle 21 Tage', async () => {
-    const page = await open('ipadQuer');
-    await page.click('#segwk'); assert.equal(await page.locator('.dh').count(), 21);
-    await page.click('#segday'); assert.equal(await page.locator('.mcard').count(), 3);
+  test('Person antippen: nur ihre Aufgaben, dann mit ganzer Woche, danach wieder alle', async () => {
+    const page = await open('ipadQuer', { kids: 4, view: 'cal' });
+    await page.locator('.person').nth(1).click();
+    assert.equal(await page.locator('.dh').count(), 7); assert.equal(await field(page, 0).count(), 0);
+    await page.locator('.person').nth(1).click();
+    assert.equal(await page.locator('.dh').count(), 4);
   });
-  test('Person antippen: erst nur ihre Aufgaben, dann wieder alle', async () => {
-    const page = await open('ipadQuer', { view: 'cal' });
-    await page.locator('.person').nth(1).click();
-    assert.equal(await page.locator('.mcard').count(), 1); assert.equal(await page.locator('.mcheck').first().getAttribute('data-p'), 'p1');
-    await page.locator('.person').nth(1).click();
-    assert.equal(await page.locator('.mcard').count(), 3);
+  test('Nur ein Tag sichtbar: Pfeile wechseln den Tag, sonst die Woche', async () => {
+    let page = await open('ipadQuer', { kids: 4 });
+    await page.click('#prevw'); assert.match(await page.locator('#weeklabel').innerText(), /Dienstag\s+17\.11\./);
+    await ctx.close(); page = await open('ipadQuer');
+    await page.click('#prevw'); assert.match(await page.locator('#weeklabel').innerText(), /KW 46/);
+  });
+  test('Symbol antippen zeigt die Details, Bearbeiten nur mit PIN', async () => {
+    const page = await open('ipadQuer');
+    await page.locator('[data-task="t0"]').click();
+    assert.equal(await page.locator('.dialog input.inp').first().isDisabled(), true);
+    await page.getByRole('button', { name: /Bearbeiten/ }).click();
+    assert.equal(await page.locator('.pad').count(), 1);
   });
   test('ohne Flex auf Schaltflächen (Safari 10) bleiben die Kreise mittig', async () => {
     const page = await open('ipadQuer');
     await page.addStyleTag({ content: 'button{display:block !important}' });
-    const r = await page.evaluate(() => [...document.querySelectorAll('.mcheck .box')].map((e) => { const a = e.getBoundingClientRect(), c = e.parentNode.getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - c.left - c.width / 2) + Math.abs(a.top + a.height / 2 - c.top - c.height / 2); }));
-    assert.ok(Math.max(...r) < 4, String(Math.max(...r)));
+    const r = await page.evaluate(() => [...document.querySelectorAll('.c .box')].map((e) => { const a = e.getBoundingClientRect(), c = e.parentNode.getBoundingClientRect(); return Math.max(Math.abs(a.left + a.width / 2 - c.left - c.width / 2), Math.abs(a.top + a.height / 2 - c.top - c.height / 2)); }));
+    assert.ok(r.length > 0 && Math.max(...r) < 4, String(Math.max(...r)));
   });
 });
 describe('Handy', () => {
@@ -140,6 +145,14 @@ describe('Handy', () => {
     const r = await page.evaluate(() => [document.querySelector('#app').getBoundingClientRect().bottom <= document.querySelector('#side').getBoundingClientRect().top + 1,
       [...document.querySelectorAll('#side button')].every((e) => e.offsetWidth > 60), document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('.person')].every((e) => e.getBoundingClientRect().right <= innerWidth)]);
     assert.deepEqual(r, [true, true, true, true]);
+  });
+  test('ein Kreis je Aufgabe, Antippen hakt ab, Details über „Aufgaben verwalten“', async () => {
+    const page = await open('handy');
+    assert.equal(await page.locator('.mgrid button').count(), 36);
+    await field(page, 0).click();
+    assert.equal(await page.locator('.mgrid .box').count(), 1);
+    await page.click('.manage');
+    assert.equal(await page.locator('.listbtn').count(), 12);
   });
   test('Dialoge liegen über dem Menü, ihre Schaltflächen sind erreichbar', async () => {
     const page = await open('handy');
@@ -151,23 +164,21 @@ describe('Handy', () => {
 describe('Verhalten', () => {
   test('Zähler je Kind, Sparschwein und Sperre für gestern', async () => {
     const page = await open('ipadQuer');
-    await page.locator('.mcheck').first().click();
+    await field(page, 0).click();
     assert.equal(await page.locator('.pcount').first().innerText(), '1/12');
     assert.equal(await page.evaluate(() => window.__hp.balance('p0')), 20);
-    await page.click('#prevw');
-    assert.equal(await page.locator('.pcount').first().innerText(), '0/12');
-    await page.locator('.mcheck').first().click();
+    await field(page, 0, '2026-11-17').click();
     assert.equal(await page.locator('.pad').count(), 1);
   });
   test('Sparen: auszahlen nur mit PIN', async () => {
     const page = await open('ipadQuer');
-    await page.locator('.mcheck').first().click();
+    await field(page, 0).click();
     await page.click('#banks');
     await page.locator('.bank-card').first().getByRole('button', { name: 'Auszahlen' }).click();
     assert.equal(await page.locator('.pad').count(), 1);
   });
   test('Um Mitternacht zeigt die Aufgabenansicht den neuen Tag', async () => {
-    const page = await open('ipadQuer');
+    const page = await open('ipadQuer', { kids: 4 });
     await page.clock.fastForward('14:01:05');
     await page.waitForFunction(() => /19\.11\.2026/.test(document.querySelector('#weeklabel').textContent), null, { timeout: 5000 });
   });
