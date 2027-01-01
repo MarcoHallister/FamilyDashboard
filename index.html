@@ -13,14 +13,14 @@
 :root{
   --bg:#f4f1ea; --panel:#fff; --ink:#1f2328; --muted:#6b7280; --line:#e3ddd0; --dim:#efebe3;
   --accent:#2f6fde; --danger:#c8352b; --ok:#2e9b57; --gold:#f2b632; --gold-d:#c98a0b;
-  --task-w:190px; --row-h:56px; --box:40px; --pc:#2f6fde;
+  --row-h:56px; --box:40px; --pc:#2f6fde;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+html,body{-webkit-text-size-adjust:100%;margin:0;height:100%;background:var(--bg);color:var(--ink);
   font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overflow:hidden}
 input,textarea{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
-button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{-webkit-appearance:none;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus{outline:none}
 #app{display:flex;flex-direction:column;height:100%}
 
@@ -51,7 +51,18 @@ button:focus{outline:none}
 .grid{display:grid}
 #ghead{flex:0 0 auto;background:var(--bg)}
 #gscroll{flex:1 1 auto;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
-#gfoot{flex:0 0 auto;border-top:2px solid var(--line);background:var(--panel)}
+/* Die Sparleiste liegt über der scrollenden Ebene von iOS 10.
+   Einfache Tabellenzellen halten die Kinder auch ohne Grid gleich breit. */
+#gfoot{z-index:2;background:#fff}
+.pigrow{display:table;table-layout:fixed;width:100%;border-top:2px solid var(--line)}
+.pigrow .pf{display:table-cell;vertical-align:middle;text-align:center}
+.pigrow .pigwrap,.pigrow .pinfo{display:inline-block;vertical-align:middle}
+#banks{display:none}
+.tablet #banks.available{display:block;flex:0 0 48px;width:48px;height:48px;border:1px solid #efb8ca;border-radius:14px;background:#fff1f6;font-size:26px;margin-left:4px;padding:0}
+.bank-card{padding:10px;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;background:#fffaf6;text-align:center}
+.bank-card h3{margin:0 0 6px;font-size:20px;word-wrap:break-word}
+.bank-card .pf{display:block;border:0;text-align:center}
+.bank-card .pigwrap,.bank-card .pinfo{display:inline-block;vertical-align:middle}
 .th{grid-row:1 / span 2;display:flex;align-items:flex-end;padding:6px 8px;color:var(--muted);font-size:14px;font-weight:600}
 .ph{grid-row:1;display:flex;align-items:center;justify-content:center;padding:6px 4px 2px;font-weight:700;font-size:17px;border-left:3px solid var(--line);min-width:0}
 .ph .avatar{width:26px;height:26px;font-size:14px;margin-right:6px}
@@ -93,10 +104,20 @@ button:focus{outline:none}
 
 /* ---------- Sparschwein ---------- */
 .pf{display:flex;align-items:center;justify-content:center;padding:6px 4px;border-left:3px solid var(--line);min-width:0;flex-wrap:wrap}
-.pf.empty-cell{border-left:0}
 .pigwrap{position:relative;width:96px;height:74px;flex:0 0 auto}
-.pig{width:96px;height:74px;-webkit-transform-origin:50% 90%;transform-origin:50% 90%}
-.pig svg{display:block;width:96px;height:74px}
+.pig{position:relative;width:96px;height:74px;-webkit-transform-origin:50% 90%;transform-origin:50% 90%}
+/* Schwein und Goldfüllung kommen ohne SVG, Masken, Bilder und Webfonts aus. */
+.pig i{position:absolute;display:block}
+.pig-tail{left:4px;top:29px;width:15px;height:13px;border:3px solid #d26286;border-radius:50%}
+.pig-legs{left:20px;bottom:4px;width:10px;height:16px;border-radius:4px;background:#e583a1;box-shadow:12px 0 #c95d7e,31px 0 #c95d7e,43px 0 #e583a1}
+.pig-belly{left:10px;top:14px;width:72px;height:52px;overflow:hidden;border:2px solid #cb577d;border-radius:50%;background:#ffaac5;background:linear-gradient(#ffc8d9,#f693b2)}
+.pig .fill{left:0;bottom:0;width:100%;height:0;background:#f8b32e;background:linear-gradient(#ffdc62,#f3a217);border-radius:0 0 12px 12px}
+.pig-slot{left:32px;top:16px;width:21px;height:4px;border-radius:4px;background:#833650;box-shadow:0 1px #ffdae4}
+.pig-ear{left:57px;top:7px;width:16px;height:20px;border:2px solid #cb577d;border-bottom:0;border-radius:90% 20% 0 0;background:#fa91b0;transform:rotate(-12deg)}
+.pig-eye{left:63px;top:30px;width:6px;height:7px;border-radius:50%;background:#472638}
+.pig-cheek{left:54px;top:39px;width:11px;height:6px;border-radius:50%;background:#ef7897}
+.pig-nose{left:72px;top:35px;width:20px;height:16px;border:2px solid #cc567b;border-radius:48%;background:#ff96b5}
+.pig-nose:before{content:"";position:absolute;top:3px;left:3px;width:3px;height:6px;border-radius:50%;background:#963654;box-shadow:7px 0 #963654}
 .pig.wobble{-webkit-animation:wobble .6s ease .45s;animation:wobble .6s ease .45s}
 @-webkit-keyframes wobble{0%,100%{-webkit-transform:rotate(0)}20%{-webkit-transform:rotate(-7deg)}40%{-webkit-transform:rotate(6deg)}60%{-webkit-transform:rotate(-4deg)}80%{-webkit-transform:rotate(2deg)}}
 @keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
@@ -390,14 +411,23 @@ textarea.inp{font-size:16px}
 .listbtn > div{max-width:calc(100% - 70px)}
 .cday{cursor:pointer}
 
-/* Feste Grenzen statt verschachtelter Flex-Höhen: eine lange Aufgabenliste darf die Sparschweine
-   auch in alten Browsern nicht aus dem Bild schieben. */
+/* Auf dem Tablet hängt keine vertikale Grenze von der Länge der Liste ab.
+   fitBoard reserviert den tatsächlich benötigten Platz, auch bei Zeilenumbruch. */
 #app{position:fixed;left:0;top:0;right:0;bottom:0;height:auto}
 #main{position:relative;flex:1 1 0px;height:0}
 #main > #board{position:absolute;left:0;top:0;right:0;bottom:0}
-.withpanel #main > #board{right:274px}
 #calpanel{position:absolute;top:0;right:0;bottom:0;width:268px}
-#gscroll{flex:1 1 0px;height:0}
+.withpanel #main > #board{right:274px}
+@media (max-width:970px){
+  .withpanel #main > #board{right:252px}
+  .withpanel #calpanel{width:246px}
+}
+#app.tablet{display:block}
+.tablet #main{position:absolute;left:0;right:0;bottom:0;top:64px;height:auto;display:block}
+.tablet #main > #board{display:block}
+.tablet #gfoot,.tablet #gscroll{position:absolute;left:6px;right:6px;bottom:0}
+.tablet #gscroll{top:72px;bottom:94px;overflow-x:hidden}
+.mobile #gscroll{flex:1 1 0px;height:0}
 </style>
 </head>
 <body>
@@ -412,7 +442,8 @@ textarea.inp{font-size:16px}
     </div>
     <div id="lockind"></div>
     <button id="calbtn" aria-label="Kalender öffnen">&#128197;</button>
-    <button id="gear" aria-label="Einstellungen">&#9881;&#65039;</button>
+    <button id="banks" aria-label="Sparschweine anzeigen" title="Sparschweine anzeigen">&#128055;</button>
+    <button disabled id="gear" aria-label="Einstellungen">&#9881;&#65039;</button>
   </header>
   <div id="banner"></div>
   <div id="main">
@@ -420,7 +451,7 @@ textarea.inp{font-size:16px}
     <div id="ghead" class="grid"></div>
     <div id="daystrip"></div>
     <div id="gscroll"><div id="gbody" class="grid"></div><div id="gextra"></div></div>
-    <div id="gfoot" class="grid"></div>
+    <div id="gfoot"></div>
   </div>
   <aside id="calpanel" aria-label="Kalender heute"></aside>
   </div>
@@ -436,7 +467,7 @@ textarea.inp{font-size:16px}
    Konstanten
    ===================================================================== */
 var STORE_KEY = 'haushaltsplaner.v2';
-var APP_VERSION = '1.10 (01.01.2027)';
+var APP_VERSION = '1.12';
 var UNLOCK_MS = 120000;           /* PIN-Entsperrung: 2 Minuten */
 var PIN_MAX_FAILS = 5;
 var PIN_BLOCK_MS = 30000;
@@ -603,7 +634,7 @@ function toast(msg) {
    ===================================================================== */
 var data = null;
 var ui = {
-  today: todayStr(), weekOffset: 0, unlockedUntil: 0, protectedOpen: 0,
+  today: todayStr(), weekOffset: 0, unlockedUntil: 0,
   lsOk: true, idbOk: false, pinFails: 0, pinBlockedUntil: 0
 };
 
@@ -675,33 +706,64 @@ function normalize(o) {
   return d;
 }
 
-/* --- IndexedDB als zweite Ablage (falls localStorage unter file:// unzuverlässig ist) --- */
+/* --- Lokaler Speicher und IndexedDB-Zweitablage --- */
 var idb = null;
-function idbOpen(cb) {
-  var done = false;
-  function fin() { if (!done) { done = true; cb(); } }
+/* Alte WebKit-Versionen liefern gelegentlich kein Ergebnis beim Öffnen
+   oder Lesen. Nur auf einen tatsächlich vorhandenen lokalen Stand ausweichen. */
+function readMirror(hasLocal, cb) {
+  var finished = false, db = null, timer;
+  function finish(json, ok) {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    if (ok) {
+      idb = db;
+      db.onversionchange = function () {
+        db.close(); idb = null; ui.idbOk = false; renderBanner();
+      };
+    } else if (db) db.close();
+    ui.idbOk = ok;
+    cb(json);
+  }
+  function failed() { finish(null, false); }
   try {
-    if (!window.indexedDB) return fin();
+    if (!window.indexedDB) { failed(); return; }
     var r = indexedDB.open('haushaltsplaner', 1);
     r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
-    r.onsuccess = function () { idb = r.result; ui.idbOk = true; fin(); };
-    r.onerror = fin;
-    r.onblocked = fin;
-    setTimeout(fin, 1500);
-  } catch (e) { fin(); }
+    r.onerror = failed;
+    r.onsuccess = function () {
+      db = r.result;
+      if (finished) { db.close(); return; }
+      try {
+        var req = db.transaction('kv', 'readonly').objectStore('kv').get(STORE_KEY);
+        req.onsuccess = function () { finish(req.result || null, true); };
+        req.onerror = failed;
+      } catch (e) { failed(); }
+    };
+    timer = setTimeout(function () {
+      if (hasLocal) { failed(); return; }
+      var b = $('banner');
+      b.textContent = 'Warte auf gespeicherte Daten. ';
+      b.appendChild(h('button', { class: 'btn', onclick: function () { location.reload(); } }, 'Erneut laden'));
+      b.className = 'show';
+    }, 3500);
+  } catch (e) { failed(); }
 }
-function idbGet(cb) {
-  if (!idb) return cb(null);
-  try {
-    var req = idb.transaction('kv', 'readonly').objectStore('kv').get(STORE_KEY);
-    req.onsuccess = function () { cb(req.result || null); };
-    req.onerror = function () { cb(null); };
-  } catch (e) { cb(null); }
-}
+var lastWrite = 0;
 function idbPut(json) {
-  if (!idb) return;
-  try { idb.transaction('kv', 'readwrite').objectStore('kv').put(json, STORE_KEY); }
-  catch (e) { ui.idbOk = false; }
+  var write = ++lastWrite;
+  function report(ok) {
+    if (write !== lastWrite) return;
+    ui.idbOk = ok;
+    renderBanner();
+  }
+  if (!idb) { report(false); return; }
+  try {
+    var tx = idb.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(json, STORE_KEY);
+    tx.oncomplete = function () { report(true); };
+    tx.onabort = tx.onerror = function () { report(false); };
+  } catch (e) { report(false); }
 }
 function loadLS() {
   try { var s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; }
@@ -710,9 +772,19 @@ function loadLS() {
 function save() {
   data.savedAt = Date.now();
   var json = JSON.stringify(data);
-  var ok = false;
-  try { localStorage.setItem(STORE_KEY, json); ok = localStorage.getItem(STORE_KEY) === json; } catch (e) { ok = false; }
-  ui.lsOk = ok;
+  function writeLocal() {
+    localStorage.setItem(STORE_KEY, json);
+    return localStorage.getItem(STORE_KEY) === json;
+  }
+  try { ui.lsOk = writeLocal(); }
+  catch (e) {
+    ui.lsOk = false;
+    /* Aufgaben und Auszahlungen haben Vorrang vor erneut abrufbaren Terminen. */
+    if (e.name === 'QuotaExceededError' || e.code === 22) {
+      calClearCache();
+      try { ui.lsOk = writeLocal(); } catch (ignored) { /* Zweitablage bleibt */ }
+    }
+  }
   idbPut(json);
   renderBanner();
 }
@@ -731,12 +803,26 @@ function hasAnyAssign(taskId) {
   for (var i = 0; i < data.assignments.length; i++) if (data.assignments[i].taskId === taskId) return true;
   return false;
 }
-function findCompletion(profileId, taskId, date) {
-  for (var i = 0; i < data.completions.length; i++) {
-    var c = data.completions[i];
-    if (c.profileId === profileId && c.taskId === taskId && c.date === date) return i;
+/* Nur die sichtbare Woche indizieren. Auch bei Jahren an Historie bleibt
+   der Zusatzspeicher klein. Änderungen der Liste machen den Index ungültig. */
+var completionWeek = null;
+function indexWeek(start) {
+  var list = data.completions, end = addDays(start, 6);
+  var entries = Object.create(null);
+  for (var i = 0; i < list.length; i++) {
+    var c = list[i];
+    if (c.date >= start && c.date <= end) {
+      entries[JSON.stringify([c.profileId, c.taskId, c.date])] = i;
+    }
   }
-  return -1;
+  completionWeek = { start: start, end: end, entries: entries };
+}
+function findCompletion(profileId, taskId, date) {
+  if (!completionWeek || date < completionWeek.start || date > completionWeek.end) {
+    indexWeek(weekStart(date));
+  }
+  var i = completionWeek.entries[JSON.stringify([profileId, taskId, date])];
+  return i === undefined ? -1 : i;
 }
 function valueFor(task, assign) {
   return assign && assign.valueOverride !== null ? cents(assign.valueOverride) : cents(task.value);
@@ -815,12 +901,24 @@ function requirePin(cb, title) {
     }
   });
 }
-/* Aktivität in geschützten Dialogen verlängert die Entsperrung. */
-['pointerdown', 'touchstart', 'mousedown', 'keydown', 'input'].forEach(function (ev) {
-  document.addEventListener(ev, function () {
-    if (ui.protectedOpen > 0 && isUnlocked()) ui.unlockedUntil = Date.now() + UNLOCK_MS;
+/* Auch nach dem Aufwachen vor der ersten Eingabe sperren. */
+function expireSession() {
+  if (!ui.unlockedUntil || isUnlocked()) return false;
+  lockNow();
+  return true;
+}
+['click', 'keydown', 'input', 'change'].forEach(function (name) {
+  document.addEventListener(name, function (e) {
+    if (expireSession() && !$('app').contains(e.target)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
   }, true);
 });
+function removeLockListener(fn) {
+  var i = lockListeners.indexOf(fn);
+  if (i >= 0) lockListeners.splice(i, 1);
+}
 
 /* =====================================================================
    Dialog-System
@@ -843,12 +941,15 @@ function dialogParts(m, title, extraHead) {
   return { head: head, body: body, foot: foot };
 }
 function confirmDlg(title, text, okLabel, danger, cb) {
+  if (!isUnlocked()) return;
   var m = openModal('small');
+  function close() { removeLockListener(close); m.close(); }
+  lockListeners.push(close);
   var parts = dialogParts(m, title);
   parts.body.appendChild(h('div', null, text));
   appendKids(parts.foot, [
-    h('button', { class: 'btn', onclick: m.close }, 'Abbrechen'),
-    h('button', { class: 'btn ' + (danger ? 'dangerfill' : 'primary'), onclick: function () { m.close(); cb(); } }, okLabel)
+    h('button', { class: 'btn', onclick: close }, 'Abbrechen'),
+    h('button', { class: 'btn ' + (danger ? 'dangerfill' : 'primary'), onclick: function () { close(); if (isUnlocked()) cb(); } }, okLabel)
   ]);
 }
 
@@ -870,9 +971,15 @@ function pinPad(opts) {
       msg.textContent = t; val = ''; paint();
       box.className = ''; void box.offsetWidth; box.className = 'shakebox';
     },
-    close: function () { document.removeEventListener('keydown', onKey); m.close(); }
+    close: function () {
+      removeLockListener(api.close);
+      document.removeEventListener('keydown', onKey);
+      m.close();
+    }
   };
+  if (opts.protectedPad) lockListeners.push(api.close);
   function press(k) {
+    if (opts.protectedPad && !isUnlocked()) { api.close(); return; }
     msg.textContent = '';
     if (k === 'del') val = val.slice(0, -1);
     else if (k === 'ok') {
@@ -902,13 +1009,17 @@ function pinPad(opts) {
 
 /* Neuen PIN festlegen (zweimal eingeben). */
 function setPinFlow(cb, noCancel) {
+  var changing = !!data.settings.pinHash;
+  if (changing && !isUnlocked()) return;
   var first = null;
   pinPad({
+    protectedPad: changing,
     title: 'Neuen PIN festlegen', sub: '4–8 Ziffern', noCancel: noCancel,
     onSubmit: function (pin, api) {
       first = pin;
       api.close();
       pinPad({
+        protectedPad: changing,
         title: 'PIN wiederholen', sub: 'Zur Bestätigung erneut eingeben', noCancel: noCancel,
         onSubmit: function (pin2, api2) {
           if (pin2 !== first) { api2.close(); toast('PINs stimmen nicht überein'); setPinFlow(cb, noCancel); return; }
@@ -916,7 +1027,7 @@ function setPinFlow(cb, noCancel) {
           data.settings.pinHash = pinHashOf(pin2);
           save();
           api2.close();
-          unlock();
+          if (!changing) unlock();
           cb();
         }
       });
@@ -972,31 +1083,54 @@ function renderWeekNav() {
 }
 function renderLock() {
   var el = $('lockind');
-  el.innerHTML = '';
-  if (!isUnlocked()) return;
+  if (!isUnlocked()) { el.innerHTML = ''; return; }
   var s = Math.max(0, Math.ceil((ui.unlockedUntil - Date.now()) / 1000));
-  el.appendChild(h('button', { onclick: lockNow, title: 'Jetzt sperren' }, '🔓 ' + Math.floor(s / 60) + ':' + pad2(s % 60)));
+  if (!el.firstChild) el.appendChild(h('button', { onclick: lockNow, title: 'Jetzt sperren' }));
+  el.firstChild.textContent = '🔓 ' + Math.floor(s / 60) + ':' + pad2(s % 60);
 }
 function renderBanner() {
   var b = $('banner');
+  var previous = b.className;
   if (!ui.lsOk && !ui.idbOk) {
     b.textContent = 'Achtung: Daten können auf diesem Gerät nicht dauerhaft gespeichert werden. Bitte regelmäßig ein Backup exportieren (⚙️ → Backup).';
     b.className = 'show';
   } else { b.className = ''; b.textContent = ''; }
+  if (b.className !== previous) scheduleFit();
 }
 
 /* =====================================================================
    Wochenraster
    ===================================================================== */
 var piggies = {};   /* profileId -> Sparschwein-Komponente */
-var boardCtx = null;
+var fitFrame = null;
+function fitBoard() {
+  fitFrame = null;
+  if (!data) return;
+  var app = $('app'), main = $('main'), scroll = $('gscroll');
+  if (ui.mobile) {
+    app.style.height = main.style.top = scroll.style.top = scroll.style.bottom = '';
+    return;
+  }
+  /* Alle Maße zuerst lesen. Auf alten iPads vermeidet das wiederholtes Layout. */
+  var viewport = window.innerHeight;
+  var top = Math.ceil($('top').getBoundingClientRect().height + $('banner').getBoundingClientRect().height);
+  var head = Math.ceil($('ghead').getBoundingClientRect().height);
+  var foot = Math.ceil($('gfoot').getBoundingClientRect().height);
+  app.style.height = viewport > 0 ? viewport + 'px' : '';
+  main.style.top = top + 'px';
+  scroll.style.top = head + 'px';
+  scroll.style.bottom = foot + 'px';
+}
+function scheduleFit() {
+  if (fitFrame === null) fitFrame = requestAnimationFrame(fitBoard);
+}
 
 function computeRows(profs, dates) {
   var rows = [];
   sortedTasks().forEach(function (t) {
     var assigned = profs.map(function (p) { return getAssign(t.id, p.id); });
     var anyAssigned = assigned.some(Boolean);
-    var anyDone = profs.some(function (p) { return dates.some(function (d) { return findCompletion(p.id, t.id, d) >= 0; }); });
+    var anyDone = !anyAssigned && profs.some(function (p) { return dates.some(function (d) { return findCompletion(p.id, t.id, d) >= 0; }); });
     var orphan = !hasAnyAssign(t.id);
     if (!anyAssigned && !anyDone && !orphan) return;
     rows.push({ task: t, assigned: assigned, shared: assigned.every(Boolean), orphan: orphan });
@@ -1021,6 +1155,7 @@ function paintCell(el, info, assign, isToday) {
   if (el.getAttribute('data-sep') === '1') cls += ' row-first-spec';
   if (isToday) cls += ' today';
   el.innerHTML = '';
+  el.setAttribute('aria-pressed', info.done ? 'true' : 'false');
   if (!info.active) {
     cls += assign ? ' nd' : ' na';
     el.disabled = true;
@@ -1040,7 +1175,6 @@ function layoutVars(nProfiles) {
   var n = Math.max(1, nProfiles * 7);
   var taskW = 68;
   var colW = (W - taskW) / n;
-  board.style.setProperty('--task-w', taskW + 'px');
   board.style.setProperty('--box', Math.max(22, Math.min(42, Math.floor(colW - 8))) + 'px');
   if (colW < 46) board.classList.add('narrow'); else board.classList.remove('narrow');
   return taskW;
@@ -1052,11 +1186,16 @@ function renderBoard() {
   var profs = shownProfiles();
   var dates = currentWeekDates();
   var aw = $('app').clientWidth;
+  boardWidth = aw;
   ui.mobile = aw < 700;
-  var acls = ui.mobile ? 'mobile' : '';
+  var acls = ui.mobile ? 'mobile' : 'tablet';
   cal.wasActive = calActive();
-  if (cal.wasActive) acls += (acls ? ' ' : '') + 'calon' + (aw >= 900 ? ' withpanel' : '');
+  /* Bei drei Kindern auf dem iPad lieber den Kalenderknopf als zu schmale Felder. */
+  var panel = aw >= 900 && (profs.length <= 2 || aw - 274 - 80 >= 44 * 7 * profs.length);
+  if (cal.wasActive) acls += ' calon' + (panel ? ' withpanel' : '');
   $('app').className = acls;
+  $('banks').className = data.profiles.length ? 'available' : '';
+  scheduleFit();
   renderCalPanel();
   $('daystrip').innerHTML = '';
   head.innerHTML = ''; body.innerHTML = ''; extra.innerHTML = '';
@@ -1066,22 +1205,30 @@ function renderBoard() {
   if (!profs.length) {
     head.style.gridTemplateColumns = '1fr';
     body.style.gridTemplateColumns = '1fr';
-    foot.style.gridTemplateColumns = '1fr';
     extra.appendChild(h('div', { class: 'empty' }, [
       h('div', null, 'Noch keine Profile angelegt.'),
       h('button', { class: 'btn primary', onclick: function () { requirePin(openSettings); } }, 'Profile anlegen')
     ]));
-    boardCtx = null;
     return;
   }
 
   if (ui.mobile) { renderMobile(profs, dates); return; }
 
-  layoutVars(profs.length);
-  var cols = 'var(--task-w) repeat(' + (profs.length * 7) + ', minmax(0,1fr))';
+  var taskWidth = layoutVars(profs.length);
+  var cols = taskWidth + 'px repeat(' + (profs.length * 7) + ', minmax(0,1fr))';
   head.style.gridTemplateColumns = cols;
   body.style.gridTemplateColumns = cols;
-  foot.style.gridTemplateColumns = 'var(--task-w) repeat(' + profs.length + ', minmax(0,1fr))';
+  /* Die Sparschweine unabhängig vom Aufbau der einzelnen Aufgaben zeichnen. */
+  var banks = h('div', { class: 'pigrow' }, h('div', {
+    style: { display: 'table-cell', width: taskWidth + 'px' }, 'aria-hidden': 'true'
+  }));
+  profs.forEach(function (p) {
+    var pg = piggies[p.id];
+    if (!pg) pg = piggies[p.id] = makePiggy(p);
+    pg.update(p);
+    banks.appendChild(pg.root);
+  });
+  foot.appendChild(banks);
 
   /* Kopf: Profilnamen + Tagesspalten */
   head.appendChild(h('div', { class: 'th', style: { 'grid-column': '1' } }, ''));
@@ -1128,16 +1275,7 @@ function renderBoard() {
   }
   extra.appendChild(h('button', { class: 'addrow', onclick: function () { requirePin(function () { openTaskMask(null); }); } }, '+ Neue Aufgabe'));
 
-  /* Fuß: Sparschweine */
-  foot.appendChild(h('div', { class: 'pf empty-cell' }));
-  profs.forEach(function (p) {
-    var pg = piggies[p.id];
-    if (!pg) pg = piggies[p.id] = makePiggy(p);
-    pg.update(p);
-    foot.appendChild(pg.root);
-  });
   extra.appendChild(h('div', { class: 'ver' }, 'Version ' + APP_VERSION));
-  boardCtx = { profs: profs, dates: dates };
 }
 
 /* =====================================================================
@@ -1222,7 +1360,6 @@ function renderMobile(profs, dates) {
     h('button', { class: 'btn primary', onclick: function () { requirePin(function () { openTaskMask(null); }); } }, '+ Neue Aufgabe')
   ]));
   extra.appendChild(h('div', { class: 'ver' }, 'Version ' + APP_VERSION));
-  boardCtx = { profs: profs, dates: dates };
 }
 
 /* Liste aller Aufgaben (auch solche, die am gewählten Tag nicht fällig sind) */
@@ -1276,6 +1413,7 @@ function onCellTap(el) {
   var p = profileById(el.getAttribute('data-p'));
   var d = el.getAttribute('data-d');
   if (!t || !p) return;
+  if (refreshDay()) return;
   if (d > ui.today) {
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
     toast('Zukünftige Tage sind gesperrt.');
@@ -1295,6 +1433,7 @@ function toggleCompletion(t, p, d) {
   var added = idx < 0;
   if (added) data.completions.push({ profileId: p.id, taskId: t.id, date: d, value: valueFor(t, a) / 100 });
   else data.completions.splice(idx, 1);
+  completionWeek = null;
   save();
   if (ui.mobile) {
     renderBoard();
@@ -1303,7 +1442,7 @@ function toggleCompletion(t, p, d) {
       if (mc[j].getAttribute('data-t') === t.id && mc[j].getAttribute('data-p') === p.id) { if (added) mc[j].parentNode.classList.add('pop'); break; }
     }
     var pg2 = piggies[p.id];
-    if (pg2) pg2.animateTo(before, balance(p.id), added);
+    if (pg2 && added) pg2.animateTo(before, balance(p.id));
     return;
   }
   /* betroffene Zelle neu zeichnen (ohne kompletten Neuaufbau) */
@@ -1320,45 +1459,50 @@ function toggleCompletion(t, p, d) {
     }
   }
   var pg = piggies[p.id];
-  if (pg) pg.animateTo(before, balance(p.id), added);
+  if (pg && added) pg.animateTo(before, balance(p.id));
+  else if (pg) pg.update(p);
 }
 
 /* =====================================================================
-   Sparschwein (SVG + CSS-Animation)
+   Sparschwein und Guthaben
    ===================================================================== */
-var PIG_SVG =
-  '<svg viewBox="0 0 130 100" aria-hidden="true">' +
-  '<defs><clipPath id="CLIP"><ellipse cx="62" cy="56" rx="44" ry="32"/></clipPath></defs>' +
-  '<rect x="30" y="76" width="11" height="17" rx="3" fill="#e486a6"/><rect x="46" y="78" width="11" height="16" rx="3" fill="#d9799b"/>' +
-  '<rect x="70" y="78" width="11" height="16" rx="3" fill="#d9799b"/><rect x="86" y="76" width="11" height="17" rx="3" fill="#e486a6"/>' +
-  '<path d="M19 54 q-11 -2 -8 -11 q3 -6 9 -2" fill="none" stroke="#e486a6" stroke-width="3.5" stroke-linecap="round"/>' +
-  '<ellipse cx="62" cy="56" rx="44" ry="32" fill="#f8b4c9"/>' +
-  '<rect class="fill" x="0" y="88" width="130" height="0" fill="#f2b632" opacity=".9" clip-path="url(#CLIP)"/>' +
-  '<ellipse cx="62" cy="56" rx="44" ry="32" fill="none" stroke="#d9799b" stroke-width="2.5"/>' +
-  '<path d="M80 29 l9 -15 l9 18 z" fill="#f08bb0" stroke="#d9799b" stroke-width="2" stroke-linejoin="round"/>' +
-  '<ellipse cx="105" cy="58" rx="10" ry="8.5" fill="#f08bb0" stroke="#d9799b" stroke-width="2"/>' +
-  '<ellipse cx="102" cy="58" rx="1.8" ry="2.6" fill="#a8466c"/><ellipse cx="108" cy="58" rx="1.8" ry="2.6" fill="#a8466c"/>' +
-  '<circle cx="90" cy="45" r="3.4" fill="#333"/>' +
-  '<rect x="51" y="24" width="22" height="5" rx="2.5" fill="#8a3d5a"/>' +
-  '</svg>';
+function openBanks() {
+  var m = openModal('');
+  var parts = dialogParts(m, 'Sparschweine');
+  data.profiles.forEach(function (p) {
+    /* Eigene Ansicht, damit die festen Sparschweine am Platz bleiben. */
+    var pg = makePiggy(p, m.close);
+    pg.update(p);
+    parts.body.appendChild(h('section', { class: 'bank-card' }, [
+      h('h3', null, p.name), pg.root
+    ]));
+  });
+  parts.foot.appendChild(h('button', { class: 'btn primary', onclick: m.close }, 'Schließen'));
+}
+$('banks').addEventListener('click', openBanks);
 
-function makePiggy(p) {
-  var pigEl = h('div', { class: 'pig' });
-  pigEl.innerHTML = PIG_SVG.replace(/CLIP/g, 'clip-' + p.id.replace(/[^A-Za-z0-9_-]/g, ''));
+function makePiggy(p, beforePayout) {
+  function part(name, child) { return h('i', { class: name }, child); }
+  var fill = part('fill');
+  var pigEl = h('div', { class: 'pig', 'aria-hidden': 'true' }, [
+    part('pig-tail'), part('pig-legs'), part('pig-belly', fill), part('pig-slot'),
+    part('pig-ear'), part('pig-cheek'), part('pig-eye'), part('pig-nose')
+  ]);
   var coin = h('div', { class: 'coin' }, '€');
   var amount = h('div', { class: 'amount' });
-  var btn = h('button', { class: 'btn', onclick: function () { openPayout(profileById(p.id)); } }, 'Auszahlen');
+  var btn = h('button', { class: 'btn', onclick: function () {
+    if (beforePayout) beforePayout();
+    openPayout(profileById(p.id));
+  } }, 'Auszahlen');
   var root = h('div', { class: 'pf' }, [h('div', { class: 'pigwrap' }, [pigEl, coin]), h('div', { class: 'pinfo' }, [amount, btn])]);
-  var fillRect = pigEl.querySelector('.fill');
   var shown = null, raf = null, animTimer = null;
 
   function draw(c) {
     amount.textContent = fmtMoney(c);
     var full = Math.max(1, cents(data.settings.piggyFull));
     var frac = Math.max(0, Math.min(1, c / full));
-    var hgt = c > 0 ? Math.max(5, 64 * frac) : 0;   /* kleines Guthaben bleibt sichtbar */
-    fillRect.setAttribute('y', String(88 - hgt));
-    fillRect.setAttribute('height', String(hgt));
+    /* Die ersten Cent bekommen einen sichtbaren goldenen Streifen. */
+    fill.style.height = (c > 0 ? Math.max(12, 100 * frac) : 0) + '%';
   }
   function update(prof) {
     root.style.setProperty('--pc', prof.color);
@@ -1370,25 +1514,22 @@ function makePiggy(p) {
     shown = balance(prof.id);
     draw(shown);
   }
-  function animateTo(from, to, withCoin) {
-    if (raf) { cancelAnimationFrame(raf); raf = null; }
-    if (withCoin) {
-      coin.classList.remove('drop'); pigEl.classList.remove('wobble');
-      void coin.offsetWidth;
-      coin.classList.add('drop'); pigEl.classList.add('wobble');
-      /* Klassen nach Ablauf entfernen, damit nichts hängen bleibt und später neu startet */
-      clearTimeout(animTimer);
-      animTimer = setTimeout(function () { coin.classList.remove('drop'); pigEl.classList.remove('wobble'); }, 1400);
-    }
-    var delay = withCoin ? 450 : 0, dur = 650, t0 = null;
+  function animateTo(from, to) {
+    if (raf) cancelAnimationFrame(raf);
+    coin.classList.remove('drop'); pigEl.classList.remove('wobble');
+    void coin.offsetWidth;
+    coin.classList.add('drop'); pigEl.classList.add('wobble');
+    clearTimeout(animTimer);
+    animTimer = setTimeout(function () { coin.classList.remove('drop'); pigEl.classList.remove('wobble'); }, 1400);
+    var delay = 450, dur = 650, t0 = null;
     function step(ts) {
       if (t0 === null) t0 = ts;
       var k = (ts - t0 - delay) / dur;
       if (k < 0) k = 0;
       if (k > 1) k = 1;
       var e = 1 - Math.pow(1 - k, 3);
-      shown = Math.round(from + (to - from) * e);
-      draw(shown);
+      var next = Math.round(from + (to - from) * e);
+      if (next !== shown) { shown = next; draw(shown); }
       if (k < 1) raf = requestAnimationFrame(step); else raf = null;
     }
     raf = requestAnimationFrame(step);
@@ -1403,7 +1544,6 @@ function openPayout(p) {
   if (!p) return;
   requirePin(function () {
     var m = openModal('');
-    ui.protectedOpen++;
     var parts = dialogParts(m, 'Auszahlen – ' + p.name);
     var bal = balance(p.id);
     var inp = h('input', { class: 'inp short', inputmode: 'decimal', value: moneyPlain(Math.max(0, bal)) });
@@ -1422,7 +1562,7 @@ function openPayout(p) {
           return h('div', null, [h('span', null, (validDate(dt) ? fmtDate(dt) : x.date) + (tm ? ', ' + tm + ' Uhr' : '')), h('b', null, fmtMoney(cents(x.amount)))]);
         }))
       : h('div', { class: 'muted' }, 'Noch keine Auszahlungen.'));
-    function close() { ui.protectedOpen--; lockListeners.splice(lockListeners.indexOf(close), 1); m.close(); }
+    function close() { removeLockListener(close); m.close(); }
     lockListeners.push(close);
     appendKids(parts.foot, [
       h('button', { class: 'btn', onclick: close }, 'Abbrechen'),
@@ -1431,11 +1571,12 @@ function openPayout(p) {
           var c = parseMoney(inp.value);
           if (!(c > 0)) { err.textContent = 'Bitte einen Betrag größer 0 eingeben.'; return; }
           if (c > bal) { err.textContent = 'Der Betrag ist höher als das Guthaben.'; return; }
+          if (!isUnlocked()) return;
           p.payouts.push({ date: nowLocalIso(), amount: c / 100 });
           save();
           close();
           var pg = piggies[p.id];
-          if (pg) pg.animateTo(bal, bal - c, false);
+          if (pg) pg.update(p);
           toast(fmtMoney(c) + ' an ' + p.name + ' ausgezahlt');
         }
       }, 'Auszahlen')
@@ -1470,8 +1611,8 @@ function openTaskMask(taskId) {
       };
     });
   }
-  function startEditing() { if (!editing) { editing = true; ui.protectedOpen++; } notice = ''; build(); }
-  function stopEditing() { if (editing) { editing = false; ui.protectedOpen--; } }
+  function startEditing() { editing = true; notice = ''; build(); }
+  function stopEditing() { editing = false; }
   function close() {
     stopEditing();
     var i = lockListeners.indexOf(onLock);
@@ -1628,6 +1769,7 @@ function openTaskMask(taskId) {
   }
 
   function doSave() {
+    if (!isUnlocked()) return;
     errors = [];
     var title = draft.title.trim();
     var val = parseMoney(draft.value);
@@ -1686,7 +1828,7 @@ function openTaskMask(taskId) {
   }
 
   loadDraft();
-  if (isNew) { editing = true; ui.protectedOpen++; }
+  if (isNew) { editing = true; }
   build();
 }
 
@@ -1695,10 +1837,8 @@ function openTaskMask(taskId) {
    ===================================================================== */
 function openSettings() {
   var m = openModal('wide');
-  ui.protectedOpen++;
   var exportText = null;
   function close() {
-    ui.protectedOpen--;
     calDraft = null;
     var i = lockListeners.indexOf(onLock);
     if (i >= 0) lockListeners.splice(i, 1);
@@ -1774,7 +1914,7 @@ function openSettings() {
         var f = fileInp.files && fileInp.files[0];
         if (!f) return;
         var rd = new FileReader();
-        rd.onload = function () { importJson(String(rd.result), close); };
+        rd.onload = function () { if (!isUnlocked() || !document.body.contains(m.dlg)) return; importJson(String(rd.result), close); };
         rd.onerror = function () { toast('Datei konnte nicht gelesen werden.'); };
         rd.readAsText(f);
       } });
@@ -1802,6 +1942,7 @@ function openSettings() {
 
     /* Info */
     b.appendChild(h('div', { class: 'sec' }, [h('h3', null, 'Speicher'),
+      h('div', null, 'Version ' + APP_VERSION + ' · ' + window.innerWidth + ' × ' + window.innerHeight + ' px'),
       h('div', null, 'localStorage: ' + (ui.lsOk ? '✔ funktioniert' : '✖ nicht verfügbar')),
       h('div', null, 'IndexedDB (Zweitablage): ' + (ui.idbOk ? '✔ funktioniert' : '✖ nicht verfügbar')),
       h('div', { class: 'muted', style: { 'font-size': '14px' } }, 'Zuletzt gespeichert: ' + (data.savedAt ? new Date(data.savedAt).toLocaleString('de-DE') : '–'))]));
@@ -1816,6 +1957,7 @@ function openSettings() {
     confirmDlg('Profil löschen?', 'Profil „' + p.name + '“ wird mit seinen Zuordnungen, erledigten Einträgen und Auszahlungen gelöscht. Das lässt sich nicht rückgängig machen.', 'Löschen', true, function () {
       data.profiles.splice(data.profiles.indexOf(p), 1);
       data.assignments = data.assignments.filter(function (a) { return a.profileId !== p.id; });
+      completionWeek = null;
       data.completions = data.completions.filter(function (c) { return c.profileId !== p.id; });
       if (data.settings.selected === p.id) data.settings.selected = null;
       delete piggies[p.id];
@@ -1849,6 +1991,7 @@ function importJson(text, after) {
   confirmDlg('Backup importieren?', 'Die aktuellen Daten werden durch das Backup ersetzt (' + n.profiles.length + ' Profile, ' + n.tasks.length + ' Aufgaben, ' + n.completions.length + ' Erledigungen).', 'Importieren', true, function () {
     if (!n.settings.pinHash) { n.settings.pinHash = data.settings.pinHash; n.settings.pinSalt = data.settings.pinSalt; }
     data = n;
+    completionWeek = null;
     piggies = {};
     save();
     if (after) after();
@@ -1915,6 +2058,7 @@ function setupProfiles() {
   appendKids(parts.body, [h('div', { class: 'muted' }, 'Ein Profil je Person. Später unter ⚙️ änderbar.'),
     inputs.map(function (x) { return h('div', { style: { margin: '6px 0' } }, x); }), sw, err]);
   parts.foot.appendChild(h('button', { class: 'btn primary', onclick: function () {
+    if (!isUnlocked()) { requirePin(function () { toast('Jetzt erneut „Los geht’s“ antippen.'); }); return; }
     var names = inputs.map(function (x) { return x.value.trim(); }).filter(Boolean);
     if (!names.length) { err.textContent = 'Bitte mindestens einen Namen eingeben.'; return; }
     names.forEach(function (n, i) {
@@ -2079,7 +2223,15 @@ function rruleParse(str) {
       case 'FREQ': r.freq = v.toUpperCase(); break;
       case 'INTERVAL': r.interval = Math.max(1, parseInt(v, 10) || 1); break;
       case 'COUNT': r.count = parseInt(v, 10) || 0; break;
-      case 'UNTIL': r.until = v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 8); break;
+      case 'UNTIL':
+        var end = icsParseDate(v);
+        if (end && end.allDay) r.until = end.date;
+        else if (end) {
+          r.untilMs = dtToMs(end);
+          /* Die Ortszeit der Serie kann schon am folgenden Tag liegen. */
+          r.until = addDays(end.date, 1);
+        }
+        break;
       case 'BYDAY':
         v.split(',').forEach(function (x) {
           var m = /^([+-]?\d+)?(MO|TU|WE|TH|FR|SA|SU)$/i.exec(x.trim());
@@ -2204,6 +2356,7 @@ function calExpand(raws, fromDate, toDate) {
     var s = r.dtstart;
     rruleDates(rule, s.date, limit).forEach(function (dstr) {
       var key = r.allDay ? dstr : dtToMs({ y: +dstr.slice(0, 4), mo: +dstr.slice(5, 7), d: +dstr.slice(8, 10), h: s.h, mi: s.mi, s: s.s, utc: s.utc, tz: s.tz });
+      if (!r.allDay && rule.untilMs !== undefined && key > rule.untilMs) return;
       if (ex[key] || overrides[r.uid + '|' + key]) return;
       add(r, key);
     });
@@ -2241,6 +2394,7 @@ var CAL_CACHE_KEY = 'haushaltsplaner.calcache';
 var HOUR_H = 48;                       /* Höhe einer Stunde in der Wochenansicht (muss zum CSS passen) */
 var cal = { cfg: { mode: 'off', url: '', token: '', view: 'month' }, ics: [], raws: [], fetchedAt: 0, error: '', cover: null, busy: false, views: [] };
 var calDraft = null;
+var calRequest = 0;
 /* Das Kalenderfeld erscheint nur, wenn ein Kalender verbunden ist, also mindestens einmal erfolgreich geladen wurde
    (auch Zwischenspeicher zählt). Ohne Verbindung bleibt es ganz verborgen. */
 function calActive() { return cal.cfg.mode !== 'off' && cal.fetchedAt > 0; }
@@ -2256,11 +2410,31 @@ function calLoadCfg() {
     }
   } catch (e) { /* ohne Speicher: Kalender bleibt aus */ }
 }
-function calSaveCfg() { try { localStorage.setItem(CAL_KEY, JSON.stringify(cal.cfg)); } catch (e) { /* ignorieren */ } }
-function calReparse() {
+function calSaveCfg() {
+  try {
+    localStorage.setItem(CAL_KEY, JSON.stringify(cal.cfg));
+    return true;
+  } catch (e) {
+    toast('Kalendereinstellungen konnten nicht gespeichert werden.');
+    return false;
+  }
+}
+function parseCalendar(ics) {
   var all = [];
-  cal.ics.forEach(function (t) { try { all = all.concat(icsParseEvents(t)); } catch (e) { /* defekten Teil überspringen */ } });
-  cal.raws = all;
+  ics.forEach(function (t) {
+    try {
+      var events = icsParseEvents(t);
+      for (var i = 0; i < events.length; i++) all.push(events[i]);
+    } catch (e) { /* defekten Teil überspringen */ }
+  });
+  return all;
+}
+function calReparse() {
+  cal.raws = parseCalendar(cal.ics);
+  cal.todayEvents = null;
+}
+function covers(cover, from, to) {
+  return !!cover && cover.from <= from && cover.to >= to;
 }
 function calLoadCache() {
   try {
@@ -2308,27 +2482,44 @@ function calErrText(e, mode) {
   return (e && e.message) || 'Unbekannter Fehler';
 }
 
-/* Holt Termine. wantFrom/wantTo sind optional (lokale Tage), done(err) wird immer aufgerufen. */
-function calFetch(wantFrom, wantTo, done) {
-  var cfg = cal.cfg;
-  function finish(err) { cal.busy = false; calChanged(); if (done) done(err || null); }
-  if (cfg.mode === 'off') { if (done) done(null); return; }
+/* Je ein begrenztes Fenster für das Dashboard und den geöffneten Kalender.
+   Nur der Zeitraum um heute wird auf dem Gerät gespeichert. */
+function calFetch(wantFrom, wantTo, done, target) {
+  target = target || cal;
+  var request = ++calRequest;
+  target.request = request;
+  var cfg = { mode: cal.cfg.mode, token: cal.cfg.token, url: cal.cfg.url };
+  var from = addDays(wantFrom || ui.today, -31);
+  var to = addDays(wantTo || ui.today, wantTo ? 31 : 93);
+  var timer, settled = false;
+  function finish(err) {
+    clearTimeout(timer);
+    if (settled || request !== target.request) return;
+    settled = true;
+    target.busy = false;
+    target.error = err ? calErrText(err, cfg.mode) : '';
+    if (target === cal) calChanged();
+    if (done) done(err || null);
+  }
+  if (cfg.mode === 'off') { finish(null); return; }
   if (cfg.mode === 'demo') {
-    cal.ics = [calDemoIcs()]; cal.cover = { from: '0000-01-01', to: '9999-12-31' }; cal.fetchedAt = Date.now(); cal.error = '';
+    cal.ics = [calDemoIcs()]; cal.cover = { from: '0000-01-01', to: '9999-12-31' }; cal.fetchedAt = Date.now();
     calReparse(); finish(null); return;
   }
-  if (!cfg.url) { cal.error = 'Keine Adresse eingetragen'; finish(new Error(cal.error)); return; }
-  var from = [wantFrom ? addDays(wantFrom, -31) : '9999', addDays(ui.today, -31), cal.cover ? cal.cover.from : '9999'].sort()[0];
-  var to = [wantTo ? addDays(wantTo, 31) : '0000', addDays(ui.today, 93), cal.cover ? cal.cover.to : '0000'].sort().reverse()[0];
+  if (!cfg.url) { finish(new Error('Keine Adresse eingetragen')); return; }
+  if (typeof window.fetch !== 'function') { finish(new Error('Kalenderabruf in diesem Browser nicht verfügbar')); return; }
   var url, init = { method: 'GET', cache: 'no-store' };
   if (cfg.mode === 'worker') {
     url = calNormUrl(cfg.url, true) + '/events?from=' + from + '&to=' + to;
     init.headers = { Authorization: 'Bearer ' + cfg.token };
   } else url = calNormUrl(cfg.url, false);
-  cal.busy = true;
-  var settled = false;
-  var timer = setTimeout(function () { if (!settled) { settled = true; cal.error = 'Zeitüberschreitung'; finish(new Error(cal.error)); } }, 20000);
-  fetch(url, init).then(function (r) {
+  if (!/^https:\/\//i.test(url)) { finish(new Error('Bitte eine HTTPS-Adresse verwenden.')); return; }
+  target.busy = true;
+  timer = setTimeout(function () { finish(new Error('Zeitüberschreitung')); }, 20000);
+  var pending;
+  try { pending = window.fetch(url, init); } catch (e) { finish(e); return; }
+  pending.then(function (r) {
+    if (settled || request !== target.request) return;
     if (!r.ok) {
       return r.text().then(function (t) {
         var msg = '';
@@ -2337,34 +2528,32 @@ function calFetch(wantFrom, wantTo, done) {
       });
     }
     return cfg.mode === 'worker' ? r.json() : r.text();
-  }).then(function (p) {
-    if (settled) return;
+  }).then(function (result) {
+    if (settled || request !== target.request) { clearTimeout(timer); return; }
     var ics, cover;
     if (cfg.mode === 'worker') {
-      if (!p || !Array.isArray(p.ics)) throw new Error('Unerwartete Antwort vom Worker');
-      ics = p.ics; cover = { from: from, to: to };
+      if (!result || !Array.isArray(result.ics)) throw new Error('Unerwartete Antwort vom Worker');
+      ics = result.ics; cover = { from: from, to: to };
     } else {
-      if (String(p).indexOf('BEGIN:VCALENDAR') < 0) throw new Error('Die Adresse liefert keinen Kalender');
-      ics = [String(p)]; cover = { from: '0000-01-01', to: '9999-12-31' };
+      if (String(result).indexOf('BEGIN:VCALENDAR') < 0) throw new Error('Die Adresse liefert keinen Kalender');
+      ics = [String(result)]; cover = { from: '0000-01-01', to: '9999-12-31' };
     }
-    settled = true; clearTimeout(timer);
-    cal.ics = ics; cal.cover = cover; cal.fetchedAt = Date.now(); cal.error = '';
-    calReparse(); calSaveCache(); finish(null);
-  }).catch(function (e) {
-    if (settled) return;
-    settled = true; clearTimeout(timer);
-    cal.error = calErrText(e, cfg.mode);
-    finish(e);
-  });
-}
-function calEnsure(from, to, cb) {
-  if (cal.cfg.mode !== 'worker' || (cal.cover && cal.cover.from <= from && cal.cover.to >= to)) { if (cb) cb(); return; }
-  calFetch(from, to, cb);
+    target.raws = parseCalendar(ics);
+    target.cover = cover;
+    target.fetchedAt = Date.now();
+    if (target === cal) {
+      cal.ics = ics;
+      cal.todayEvents = null;
+      calSaveCache();
+    }
+    finish(null);
+  }).catch(finish);
 }
 function calStatusText() {
   if (cal.cfg.mode === 'demo') return 'Demo: Beispieltermine';
-  if (cal.error) return 'Offline' + (cal.fetchedAt ? ' – Stand ' + hhmm(cal.fetchedAt) : '');
-  if (cal.fetchedAt) return 'Aktualisiert ' + hhmm(cal.fetchedAt);
+  var stamp = cal.fetchedAt ? (msToDate(cal.fetchedAt) === ui.today ? '' : fmtDate(msToDate(cal.fetchedAt)) + ', ') + hhmm(cal.fetchedAt) : '';
+  if (cal.error) return 'Offline' + (stamp ? ' – Stand ' + stamp : '');
+  if (stamp) return 'Aktualisiert ' + stamp;
   return cal.busy ? 'Lade …' : '';
 }
 
@@ -2389,17 +2578,24 @@ function calMaxBtn() {
 }
 /* Füllt einen Container mit Titel, heutigen Terminen und Status. max: Anzahl sichtbarer Termine. */
 function calFillToday(el, max) {
+  var oldList = el.querySelector('.callist');
+  var scroll = oldList ? oldList.scrollTop : 0;
   el.innerHTML = '';
-  var evs = calOnDate(cal.raws, ui.today);
+  var known = cal.cfg.mode !== 'worker' || covers(cal.cover, ui.today, ui.today);
+  if (!cal.todayEvents || cal.todayEvents.date !== ui.today) {
+    cal.todayEvents = { date: ui.today, items: known ? calOnDate(cal.raws, ui.today) : [] };
+  }
+  var evs = cal.todayEvents.items;
   el.appendChild(h('div', { class: 'calhead' }, [
     h('div', { class: 'caltitle' }, [h('b', null, '📅 Heute'), h('span', { class: 'caldate' }, DAYS_LONG[isoDay(ui.today) - 1] + ', ' + fmtDM(ui.today))]),
     calMaxBtn()
   ]));
   var list = h('div', { class: 'callist' });
-  if (!evs.length) list.appendChild(h('div', { class: 'calempty' }, cal.busy && !cal.fetchedAt ? 'Lade Termine …' : 'Heute keine Termine'));
+  if (!evs.length) list.appendChild(h('div', { class: 'calempty' }, known ? 'Heute keine Termine' : (cal.busy ? 'Lade Termine …' : 'Keine aktuellen Kalenderdaten')));
   evs.slice(0, max).forEach(function (ev) { list.appendChild(calEvRow(ev, ui.today)); });
   if (evs.length > max) list.appendChild(h('button', { class: 'cmorebtn', onclick: function () { openCalendar(); } }, '+ ' + (evs.length - max) + ' weitere'));
   el.appendChild(list);
+  if (scroll) list.scrollTop = scroll;
   var st = calStatusText();
   if (st) el.appendChild(h('div', { class: 'calfoot' + (cal.error ? ' err' : ''), title: cal.error || '' }, st));
 }
@@ -2441,10 +2637,9 @@ function openEventDetail(ev, date) {
   if (ev.description) parts.body.appendChild(h('div', { class: 'evdesc' }, ev.description));
   parts.foot.appendChild(h('button', { class: 'btn', onclick: m.close }, 'Schließen'));
 }
-function openDayList(date) {
+function openDayList(date, evs) {
   var m = openModal('small');
   var parts = dialogParts(m, DAYS_LONG[isoDay(date) - 1] + ', ' + fmtDate(date));
-  var evs = calOnDate(cal.raws, date);
   if (!evs.length) parts.body.appendChild(h('div', { class: 'calempty' }, 'Keine Termine'));
   evs.forEach(function (ev) { parts.body.appendChild(calEvRow(ev, date)); });
   parts.foot.appendChild(h('button', { class: 'btn', onclick: m.close }, 'Schließen'));
@@ -2473,6 +2668,7 @@ function layoutLanes(items) {
 function openCalendar() {
   var m = openModal('cal');
   m.dlg.parentNode.style.padding = '0';
+  var extra = {}, viewEvents = [], loadTimer;
   var st = { view: cal.cfg.view, anchor: ui.today, scroll: -1 };
   var barEl = h('div', { class: 'calbar' }), bodyEl = h('div', { class: 'calbody' });
   m.dlg.appendChild(barEl); m.dlg.appendChild(bodyEl);
@@ -2500,7 +2696,13 @@ function openCalendar() {
     st.scroll = -1;
     render();
   }
-  function close() { var i = cal.views.indexOf(renderContent); if (i >= 0) cal.views.splice(i, 1); m.close(); }
+  function close() {
+    clearTimeout(loadTimer);
+    extra.request = 0;
+    var i = cal.views.indexOf(renderContent);
+    if (i >= 0) cal.views.splice(i, 1);
+    m.close();
+  }
   function setView(v) { st.view = v; cal.cfg.view = v; calSaveCfg(); st.scroll = -1; render(); }
 
   function buildBar() {
@@ -2523,7 +2725,7 @@ function openCalendar() {
   function monthEl() {
     var p = st.anchor.split('-'), y = +p[0], mo = +p[1], r = rangeOf();
     var weeks = (diffDays(r.to, r.from) + 1) / 7, nar = narrow(), byDate = {};
-    calExpand(cal.raws, r.from, r.to).forEach(function (ev) {
+    calExpand(viewEvents, r.from, r.to).forEach(function (ev) {
       calDatesOf(ev, r.from, r.to).forEach(function (d) { (byDate[d] = byDate[d] || []).push(ev); });
     });
     var grid = h('div', { class: 'cgrid', style: { 'grid-template-rows': 'repeat(' + weeks + ',minmax(0,1fr))' } });
@@ -2532,7 +2734,7 @@ function openCalendar() {
         var evs = byDate[d] || [], inMonth = +d.slice(5, 7) === mo;
         var cell = h('div', { role: 'button', tabindex: '0',
           class: 'cday' + (inMonth ? '' : ' out') + (d === ui.today ? ' today' : ''), 'data-date': d,
-          'aria-label': DAYS_LONG[isoDay(d) - 1] + ' ' + fmtDate(d) + ', ' + evs.length + ' Termine', onclick: function () { openDayList(d); }
+          'aria-label': DAYS_LONG[isoDay(d) - 1] + ' ' + fmtDate(d) + ', ' + evs.length + ' Termine', onclick: function () { openDayList(d, evs); }
         }, h('span', { class: 'cnum' }, String(+d.slice(8))));
         if (nar) {
           if (evs.length) cell.appendChild(h('span', { class: 'cdots' }, evs.slice(0, 6).map(function () { return h('i', { class: 'cdot' }); })));
@@ -2552,7 +2754,7 @@ function openCalendar() {
   function weekAgendaEl() {
     var r = rangeOf(), wrap = h('div', { class: 'agenda' });
     for (var d = r.from; d <= r.to; d = addDays(d, 1)) {
-      var evs = calOnDate(cal.raws, d);
+      var evs = calOnDate(viewEvents, d);
       wrap.appendChild(h('div', { class: 'agd' + (d === ui.today ? ' today' : ''), 'data-date': d }, DAYS_LONG[isoDay(d) - 1] + ', ' + fmtDM(d) + (d === ui.today ? ' · heute' : '')));
       if (!evs.length) wrap.appendChild(h('div', { class: 'agnone' }, '–'));
       evs.forEach(function (ev) { wrap.appendChild(calEvRow(ev, d)); });
@@ -2563,7 +2765,7 @@ function openCalendar() {
   function weekGridEl() {
     var r = rangeOf(), days = [], i;
     for (i = 0; i < 7; i++) days.push(addDays(r.from, i));
-    var evs = calExpand(cal.raws, r.from, r.to);
+    var evs = calExpand(viewEvents, r.from, r.to);
     var head = h('div', { class: 'wkhead' }, [h('div')].concat(days.map(function (d, di) {
       return h('div', { class: 'whd' + (d === ui.today ? ' today' : ''), 'data-date': d }, [DAYS[di], h('b', null, String(+d.slice(8)))]);
     })));
@@ -2600,6 +2802,13 @@ function openCalendar() {
     var old = bodyEl.querySelector('.wkscroll, .agenda');
     if (old) st.scroll = old.scrollTop;
     bodyEl.innerHTML = '';
+    var range = rangeOf();
+    var primary = cal.cfg.mode !== 'worker' || covers(cal.cover, range.from, range.to);
+    if (!primary && !covers(extra.cover, range.from, range.to)) {
+      bodyEl.appendChild(h('div', { class: 'calempty' }, extra.error || 'Lade Termine …'));
+      return;
+    }
+    viewEvents = primary ? cal.raws : extra.raws;
     if (st.view === 'month') bodyEl.appendChild(monthEl());
     else if (narrow()) {
       var ag = weekAgendaEl();
@@ -2618,9 +2827,14 @@ function openCalendar() {
   }
   function render() {
     buildBar();
-    renderContent();
+    clearTimeout(loadTimer);
+    extra.request = 0;
+    extra.error = '';
     var r = rangeOf();
-    calEnsure(r.from, r.to, null);
+    if (cal.cfg.mode === 'worker' && !covers(cal.cover, r.from, r.to) && !covers(extra.cover, r.from, r.to)) {
+      loadTimer = setTimeout(function () { calFetch(r.from, r.to, renderContent, extra); }, 120);
+    }
+    renderContent();
   }
   cal.views.push(renderContent);
   render();
@@ -2653,30 +2867,46 @@ function calSettingsSection(rebuild) {
     d.mode === 'ics' ? 'Direkter Abruf. Funktioniert nur, wenn der Anbieter das Laden von anderen Seiten erlaubt (CORS).' :
     d.mode === 'worker' ? 'Der Worker liest den iCloud-Familienkalender und stellt ihn der App bereit. Einrichtung: docs/KALENDER.md' : ''));
   sec.appendChild(h('button', { class: 'btn primary calsave', onclick: function () {
-    cal.cfg.mode = d.mode; cal.cfg.url = (d.mode === 'worker' || d.mode === 'ics') ? calNormUrl(d.url, d.mode === 'worker') : ''; cal.cfg.token = (d.token || '').trim();
+    cal.request = 0; cal.busy = false; cal.todayEvents = null;
+    cal.cfg.mode = d.mode;
+    cal.cfg.url = (d.mode === 'worker' || d.mode === 'ics') ? calNormUrl(d.url, d.mode === 'worker') : '';
+    cal.cfg.token = d.mode === 'worker' ? (d.token || '').trim() : '';
+    d.token = cal.cfg.token;
     d.url = cal.cfg.url; if (typeof urlInp !== 'undefined' && urlInp) urlInp.value = cal.cfg.url;
-    calSaveCfg(); calClearCache();
+    calClearCache();
+    var persisted = calSaveCfg();
     cal.ics = []; cal.raws = []; cal.cover = null; cal.fetchedAt = 0; cal.error = '';
     renderAll();
-    if (cal.cfg.mode === 'off') { msg.textContent = 'Kalender ist ausgeschaltet.'; return; }
+    if (cal.cfg.mode === 'off') {
+      msg.textContent = persisted ? 'Kalender ist ausgeschaltet.' : 'Nur für diese Sitzung ausgeschaltet. Speicher prüfen.';
+      return;
+    }
     msg.textContent = 'Verbinde …';
     calFetch(null, null, function (err) {
       var n = calExpand(cal.raws, ui.today, addDays(ui.today, 60)).length;
       msg.textContent = err ? 'Fehler: ' + cal.error : 'Verbunden: ' + n + ' Termine in den nächsten 60 Tagen.';
+      if (!persisted) msg.textContent += ' Nur für diese Sitzung. Speicher prüfen.';
     });
   } }, 'Speichern und verbinden'));
   sec.appendChild(msg);
   return sec;
 }
 
-function calInit() { calLoadCfg(); calLoadCache(); }
+function calInit() {
+  calLoadCfg();
+  if (cal.cfg.mode === 'worker' || cal.cfg.mode === 'ics') calLoadCache();
+  if (cal.cfg.mode !== 'worker' && cal.cfg.token) { cal.cfg.token = ''; calSaveCfg(); }
+}
+function refreshCalendar() {
+  if (!document.hidden && !cal.busy && (cal.cfg.mode === 'worker' || cal.cfg.mode === 'ics')) {
+    calFetch(null, null);
+  }
+}
 function calStart() {
   if (cal.cfg.mode !== 'off') calFetch(null, null);
-  setInterval(function () { if (cal.cfg.mode === 'worker' || cal.cfg.mode === 'ics') calFetch(null, null); }, 600000);
-  setInterval(function () { if (cal.cfg.mode !== 'off') calChanged(); }, 60000);
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && (cal.cfg.mode === 'worker' || cal.cfg.mode === 'ics') && Date.now() - cal.fetchedAt > 120000) calFetch(null, null);
-  });
+  setInterval(refreshCalendar, 600000);
+  setInterval(function () { if (!document.hidden && calActive()) calChanged(); }, 60000);
+  window.addEventListener('online', refreshCalendar);
 }
 
 /* =====================================================================
@@ -2691,20 +2921,57 @@ $('calbtn').addEventListener('click', function () { openCalendar(); });
 $('gear').addEventListener('click', function () { requirePin(openSettings, 'Einstellungen'); });
 
 var resizeTimer = null;
-window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderBoard, 150); });
+var boardWidth = 0;
+function resizeBoard() {
+  if (!data) return;
+  if ($('app').clientWidth !== boardWidth) {
+    renderBoard();
+    cal.views.slice().forEach(function (fn) { fn(); });
+  } else scheduleFit();
+}
+function onResize() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resizeBoard, 120);
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', function () {
+  onResize();
+  /* Safari 10 kann die neue Fenstergröße erst nach der Drehung liefern. */
+  setTimeout(resizeBoard, 500);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
 
-var wasUnlocked = false;
-setInterval(function () {
-  var now = isUnlocked();
-  if (now) renderLock();
-  if (wasUnlocked && !now) onLockExpired();
-  wasUnlocked = now;
-  var t = todayStr();
-  if (t !== ui.today) { ui.today = t; renderAll(); }   /* Tageswechsel um Mitternacht */
-}, 1000);
+function refreshDay() {
+  var next = todayStr();
+  if (!data || next === ui.today) return false;
+  if (ui.weekOffset === 0 && ui.selDay === ui.today) ui.selDay = next;
+  ui.today = next;
+  renderAll();
+  if (cal.cfg.mode === 'demo') calFetch(null, null);
+  else if (!covers(cal.cover, next, next)) refreshCalendar();
+  cal.views.slice().forEach(function (fn) { fn(); });
+  return true;
+}
+function tick() {
+  if (!data || document.hidden) return;
+  expireSession();
+  if (isUnlocked()) renderLock();
+  refreshDay();
+}
+setInterval(tick, 1000);
+function resumeBoard() {
+  if (document.hidden) return;
+  tick();
+  resizeBoard();
+  if (data && Date.now() - cal.fetchedAt > 120000) refreshCalendar();
+}
+document.addEventListener('visibilitychange', resumeBoard);
+window.addEventListener('pageshow', resumeBoard);
 
 function start(loaded) {
   data = loaded || emptyData();
+  ui.today = todayStr();
+  $('gear').disabled = false;
   calInit();
   renderAll();
   calStart();
@@ -2714,15 +2981,13 @@ function start(loaded) {
 
 (function boot() {
   var ls = normalize(loadLS());
-  idbOpen(function () {
-    idbGet(function (json) {
-      var fromIdb = null;
-      try { fromIdb = json ? normalize(JSON.parse(json)) : null; } catch (e) { fromIdb = null; }
-      var chosen = ls;
-      if (fromIdb && (!ls || fromIdb.savedAt > ls.savedAt)) chosen = fromIdb;
-      start(chosen);
-      if (chosen && chosen === fromIdb && fromIdb !== ls) save();   /* localStorage nachziehen */
-    });
+  readMirror(!!ls, function (json) {
+    var fromIdb = null;
+    try { fromIdb = json ? normalize(JSON.parse(json)) : null; } catch (e) { fromIdb = null; }
+    var chosen = ls;
+    if (fromIdb && (!ls || fromIdb.savedAt > ls.savedAt)) chosen = fromIdb;
+    start(chosen);
+    if (chosen && chosen === fromIdb) save();
   });
 })();
 
