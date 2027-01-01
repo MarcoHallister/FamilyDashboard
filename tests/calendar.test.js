@@ -89,6 +89,7 @@ async function open(opts) {
     if (v2) localStorage.setItem(k2, v2);
     if (v3) localStorage.setItem(k3, v3);
   }, [KEY, JSON.stringify(seed()), CAL_KEY, cfg ? JSON.stringify(cfg) : '', 'haushaltsplaner.calcache', cache]);
+  if (opts.init) await page.addInitScript(opts.init);
   await page.goto(APP_URL);
   await page.clock.resume();
   await page.waitForFunction(() => window.__hp && window.__hp.getData());
@@ -607,5 +608,50 @@ describe('Einstellungen', () => {
     await h.page.getByRole('button', { name: 'Fertig' }).click();
     assert.equal(await h.page.locator('#calpanel').isVisible(), false);
     assert.equal(await h.page.evaluate(() => localStorage.getItem('haushaltsplaner.calcache')), null);
+  });
+});
+
+/* Nachgestellte Lücken von Safari 10. Ersetzt keinen Test auf dem echten Gerät. */
+describe('Altes iPad (iOS 10.3, nachgestellt)', () => {
+  const IPAD = { width: 1024, height: 748 };
+  const noParts = () => {
+    const Native = Intl.DateTimeFormat;
+    Intl.DateTimeFormat = function (l, o) { const f = new Native(l, o); return { format: (d) => f.format(d) }; };
+  };
+  test('Zeitzonen stimmen ohne formatToParts, auch wenn das Gerät in einer anderen Zone steht', async () => {
+    const h = await open({ viewport: IPAD, init: noParts });
+    assert.equal(await h.page.evaluate(() => typeof new Intl.DateTimeFormat('en-US').formatToParts), 'undefined');
+    assert.equal(await h.page.locator('#calpanel .cev').count(), 4);
+    const r = await h.page.evaluate(() => [
+      window.__hp.cal.zonedToUtc(2026, 11, 18, 15, 0, 0, 'America/New_York'),
+      window.__hp.cal.zonedToUtc(2026, 7, 1, 0, 0, 0, 'Europe/Berlin')]);
+    assert.deepEqual(r, [Date.UTC(2026, 10, 18, 20), Date.UTC(2026, 5, 30, 22)]);
+  });
+  test('fehlende Emojis werden ersetzt, gespeichert bleibt das Original', async () => {
+    const h = await open({ viewport: IPAD, init: () => { CanvasRenderingContext2D.prototype.fillText = function () {}; } });
+    assert.equal(await h.page.locator('[data-task="t1"] .ticon').first().innerText(), '🛏️');
+    assert.equal(await h.page.evaluate(() => window.__hp.getData().tasks[0].icon), '🧹');
+  });
+  test('aktuelle Geräte zeigen die Original-Symbole', async () => {
+    const h = await open({ viewport: IPAD });
+    assert.equal(await h.page.locator('[data-task="t1"] .ticon').first().innerText(), '🧹');
+  });
+  test('ohne Flex auf Schaltflächen: Kreise mittig, Zeit und Titel nebeneinander', async () => {
+    const h = await open({ viewport: IPAD });
+    await h.page.addStyleTag({ content: 'button{display:block !important}' });
+    const r = await h.page.evaluate(() => {
+      const mid = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+      const off = [...document.querySelectorAll('.c .box')].map((b) => { const a = mid(b), c = mid(b.parentNode); return Math.max(Math.abs(a[0] - c[0]), Math.abs(a[1] - c[1])); });
+      const rows = [...document.querySelectorAll('#calpanel .cev')].map((e) => { const t = e.querySelector('.ct').getBoundingClientRect(), x = e.querySelector('.cx').getBoundingClientRect(); return x.left >= t.right && Math.abs(x.top - t.top) < 6; });
+      return { n: off.length, max: Math.max(...off), rows };
+    });
+    assert.ok(r.n > 0 && r.max <= 3, 'Abweichung ' + r.max + ' px');
+    assert.deepEqual(r.rows, [true, true, true, true]);
+  });
+  test('ohne Flex auf Schaltflächen: Tagesleiste im schmalen Layout bleibt dreizeilig', async () => {
+    const h = await open({ layout: 'mobile' });
+    await h.page.addStyleTag({ content: 'button{display:block !important}' });
+    const ok = await h.page.evaluate(() => [...document.querySelectorAll('.dchip')].every((c) => { const t = [...c.children].map((x) => x.getBoundingClientRect().top); return t[0] < t[1] && t[1] < t[2]; }));
+    assert.equal(ok, true);
   });
 });

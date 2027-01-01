@@ -27,6 +27,13 @@ Zielgerät: Amazon Fire HD 8 im Querformat mit Fully Kiosk Browser.
   Wischen nach links/rechts wechselt den Tag. „Alle Aufgaben“ öffnet die Aufgabenliste (auch für Aufgaben, die am gewählten Tag nicht fällig sind).
   Dialoge erscheinen als Bottom-Sheet.
 
+## Ältere iPads
+
+Dieselbe Datei und dieselbe Adresse gelten für alle Geräte. Ab iOS 10.3 (z. B. iPad 4) ist das Layout dafür ausgelegt;
+Emojis, die erst mit iOS 12.1 kamen, werden dort automatisch durch ältere ersetzt (gespeichert bleibt das Original).
+Die Einschränkungen von Safari 10 sind in den Tests nachgestellt, auf echter Hardware ist das nicht automatisiert geprüft.
+iOS 9 (iPad 2, 3, mini 1) wird nicht unterstützt.
+
 ## Nutzung auf dem iPhone
 
 1. Die Seite über eine https-Adresse (z. B. GitHub Pages) in Safari öffnen.

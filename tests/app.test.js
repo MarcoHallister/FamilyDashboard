@@ -410,6 +410,14 @@ for (const layout of Object.keys(LAYOUTS)) {
   });
 }
 
+describe('Darstellung', () => {
+  test('„+ Neue Aufgabe“ passt in seinen Rahmen', async () => {
+    const h = await start('wide');
+    const r = await h.page.locator('.addrow').evaluate((e) => [e.scrollWidth, e.clientWidth]);
+    assert.ok(r[0] <= r[1], r.join(' > '));
+  });
+});
+
 /* ===== Entsperrung darf nach geschützten Dialogen nicht „hängen bleiben“ ===== */
 async function assertRelocksAfter(h) {
   for (let i = 0; i < 4; i++) { await h.page.clock.fastForward('00:40'); await h.page.mouse.click(5, 5); await h.page.waitForTimeout(50); }

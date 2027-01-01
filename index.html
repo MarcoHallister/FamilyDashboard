@@ -223,7 +223,7 @@ textarea.inp{font-size:16px}
 .mobile #ghead,.mobile #gfoot{display:none}
 .mobile #board{padding:0}
 .mobile #daystrip{display:grid;grid-template-columns:repeat(7,1fr);grid-gap:5px;padding:10px 10px 4px;flex:0 0 auto}
-.mobile #gscroll{padding:4px 12px calc(24px + env(safe-area-inset-bottom))}
+.mobile #gscroll{padding:4px 12px 24px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .mobile #gbody{display:block}
 
 .dchip{border:0;background:#fff;border-radius:14px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;min-height:64px;box-shadow:0 1px 2px rgba(29,36,51,.07);min-width:0}
@@ -375,6 +375,20 @@ textarea.inp{font-size:16px}
 .agd.today{color:var(--accent)}
 .agnone{color:var(--muted);padding:0 6px 4px}
 .ver{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 4px}
+
+/* ---------- Safari 10 (z. B. iPad 4): <button> kann dort kein Flex-Container sein ----------
+   Die Regeln ergeben auch ohne Flex das richtige Bild und stören neuere Browser nicht. */
+.c .box,.mcheck .box{margin:0 auto}
+.tcell,.minfo{text-align:center}
+.dchip > span{display:block;text-align:center}
+.tab-main > span{vertical-align:middle}
+.tab-name{display:inline-block}
+.switch > i{vertical-align:middle}
+.cev > span{display:inline-block;vertical-align:top}
+.cev .cx{width:calc(100% - 104px)}
+.listbtn > span,.listbtn > div{display:inline-block;vertical-align:middle}
+.listbtn > div{max-width:calc(100% - 70px)}
+.cday{cursor:pointer}
 </style>
 </head>
 <body>
@@ -413,7 +427,7 @@ textarea.inp{font-size:16px}
    Konstanten
    ===================================================================== */
 var STORE_KEY = 'haushaltsplaner.v2';
-var APP_VERSION = '1.8 (16.11.2026)';
+var APP_VERSION = '1.9 (01.01.2027)';
 var UNLOCK_MS = 120000;           /* PIN-Entsperrung: 2 Minuten */
 var PIN_MAX_FAILS = 5;
 var PIN_BLOCK_MS = 30000;
@@ -540,8 +554,26 @@ function initials(title) {
   var s = String(title || '').replace(/[^A-Za-zÄÖÜäöüß0-9]/g, '');
   return (s.slice(0, 2) || '?').toUpperCase().slice(0, 2);
 }
+/* Diese Emojis kamen erst 2018 (iOS 12.1). Ältere Geräte zeigen Ersatz; gespeichert bleibt das Original. */
+var ICON_FALLBACK = { '🧹': '🛏️', '🧼': '💦', '🧺': '👕', '🦷': '😁', '🧽': '✨', '🧦': '👟', '🧸': '🎈', '🧴': '🚿' };
+var newEmojiOk = null;
+function supportsNewEmoji() {
+  if (newEmojiOk !== null) return newEmojiOk;
+  newEmojiOk = true;
+  try {
+    var c = document.createElement('canvas'); c.width = c.height = 24;
+    var x = c.getContext('2d');
+    x.font = '18px sans-serif'; x.textBaseline = 'top'; x.fillStyle = '#000';
+    x.fillText('🧽', 1, 1);                       /* gelb, wenn vorhanden; sonst ein farbloses Ersatzzeichen */
+    var d = x.getImageData(0, 0, 24, 24).data, colored = false;
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 100 && Math.abs(d[i] - d[i + 2]) > 30) { colored = true; break; }
+    newEmojiOk = colored;
+  } catch (e) { /* im Zweifel Original zeigen */ }
+  return newEmojiOk;
+}
+function shownIcon(icon) { return ICON_FALLBACK[icon] && !supportsNewEmoji() ? ICON_FALLBACK[icon] : icon; }
 function taskIcon(icon, title) {
-  if (icon) return h('span', { class: 'ticon emo' }, icon);
+  if (icon) return h('span', { class: 'ticon emo' }, shownIcon(icon));
   return h('span', { class: 'ticon ini', style: { background: hashColor(String(title || '').trim().toLowerCase()) } }, initials(title));
 }
 function avatarEl(p) {
@@ -1085,7 +1117,7 @@ function renderBoard() {
       !data.tasks.length ? h('button', { class: 'btn', onclick: function () { requirePin(createSampleTasks); } }, 'Standardaufgaben anlegen') : null
     ]));
   }
-  extra.appendChild(h('button', { class: 'addrow', style: { width: 'calc(var(--task-w) - 8px)' }, onclick: function () { requirePin(function () { openTaskMask(null); }); } }, '+ Neue Aufgabe'));
+  extra.appendChild(h('button', { class: 'addrow', onclick: function () { requirePin(function () { openTaskMask(null); }); } }, '+ Neue Aufgabe'));
 
   /* Fuß: Sparschweine */
   foot.appendChild(h('div', { class: 'pf empty-cell' }));
@@ -1492,8 +1524,8 @@ function openTaskMask(taskId) {
     /* --- Symbol --- */
     var symSec = h('div', { class: 'sec' }, [h('h3', null, 'Symbol')]);
     if (editing) {
-      symSec.appendChild(h('div', { class: 'emogrid' }, EMOJI.map(function (e) {
-        return h('button', { class: 'emo' + (draft.icon === e ? ' on' : ''), onclick: function () { draft.icon = e; build(); } }, e);
+      symSec.appendChild(h('div', { class: 'emogrid' }, EMOJI.filter(function (e) { return e === draft.icon || shownIcon(e) === e; }).map(function (e) {
+        return h('button', { class: 'emo' + (draft.icon === e ? ' on' : ''), onclick: function () { draft.icon = e; build(); } }, shownIcon(e));
       })));
       var freeInp = h('input', { class: 'inp short', value: EMOJI.indexOf(draft.icon) < 0 ? draft.icon : '', placeholder: 'eigenes', maxlength: '8',
         oninput: function () { draft.icon = freeInp.value.trim(); refreshIcon(); } });
@@ -1913,9 +1945,10 @@ function tzFmt(tz) {
 function tzOffsetMs(utcMs, tz) {
   var f = tzFmt(tz);
   if (!f) return null;
-  var p = {};
-  f.formatToParts(new Date(utcMs)).forEach(function (x) { p[x.type] = x.value; });
-  var asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second);
+  /* "11/18/2026, 15:00:00" zerlegen; formatToParts gibt es erst ab Safari 11 */
+  var n = f.format(new Date(utcMs)).match(/\d+/g);
+  if (!n || n.length < 6) return null;
+  var asUtc = Date.UTC(+n[2], +n[0] - 1, +n[1], (+n[3]) % 24, +n[4], +n[5]);
   return asUtc - Math.floor(utcMs / 1000) * 1000;
 }
 function zonedToUtc(y, mo, d, h, mi, s, tz) {
@@ -2488,7 +2521,7 @@ function openCalendar() {
     for (var d = r.from; d <= r.to; d = addDays(d, 1)) {
       (function (d) {
         var evs = byDate[d] || [], inMonth = +d.slice(5, 7) === mo;
-        var cell = h('button', {
+        var cell = h('div', { role: 'button', tabindex: '0',
           class: 'cday' + (inMonth ? '' : ' out') + (d === ui.today ? ' today' : ''), 'data-date': d,
           'aria-label': DAYS_LONG[isoDay(d) - 1] + ' ' + fmtDate(d) + ', ' + evs.length + ' Termine', onclick: function () { openDayList(d); }
         }, h('span', { class: 'cnum' }, String(+d.slice(8))));
