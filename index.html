@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Haushalt">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f5f2ec">
-<title>Haushaltsplaner</title>
+<title>Familien-Dashboard</title>
 <style>
 :root{
   --bg:#f4f1ea; --panel:#fff; --ink:#1f2328; --muted:#6b7280; --line:#e3ddd0; --dim:#efebe3;
@@ -27,14 +27,7 @@ button:focus{outline:none}
 /* ---------- Kopfzeile ---------- */
 #top{display:flex;align-items:center;background:var(--panel);border-bottom:1px solid var(--line);min-height:64px;padding:0 6px;flex:0 0 auto}
 #tabs{display:flex;flex:1 1 auto;overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch}
-.tab{display:flex;align-items:center;margin:6px 3px;border-radius:14px;background:var(--bg);border:2px solid transparent;flex:0 0 auto}
-.tab.sel{background:#fff;border-color:var(--pc)}
-.tab.pinned{background:#fff;box-shadow:inset 0 -4px 0 var(--pc)}
-.tab-main{display:flex;align-items:center;min-height:48px;padding:0 4px 0 8px;background:none;border:0}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--pc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex:0 0 auto}
-.tab-name{font-weight:600;font-size:17px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:8px}
-.pinbtn{width:44px;min-height:48px;border:0;background:none;font-size:20px;opacity:.28}
-.pinned .pinbtn{opacity:1}
 #weeknav{display:flex;align-items:center;flex:0 0 auto;margin-left:6px}
 .navbtn{min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;margin:0 3px;padding:0 10px}
 .navbtn.today-btn{font-size:16px;font-weight:600}
@@ -57,8 +50,6 @@ button:focus{outline:none}
 .pigrow{display:table;table-layout:fixed;width:100%;border-top:2px solid var(--line)}
 .pigrow .pf{display:table-cell;vertical-align:middle;text-align:center}
 .pigrow .pigwrap,.pigrow .pinfo{display:inline-block;vertical-align:middle}
-#banks{display:none}
-.tablet #banks.available{display:block;flex:0 0 48px;width:48px;height:48px;border:1px solid #efb8ca;border-radius:14px;background:#fff1f6;font-size:26px;margin-left:4px;padding:0}
 .bank-card{padding:10px;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;background:#fffaf6;text-align:center}
 .bank-card h3{margin:0 0 6px;font-size:20px;word-wrap:break-word}
 .bank-card .pf{display:block;border:0;text-align:center}
@@ -217,8 +208,6 @@ textarea.inp{min-height:140px;padding:10px;font-size:13px;font-family:monospace}
 html,body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif}
 #app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 #top{border-bottom:0;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(29,36,51,.05);position:relative;z-index:5}
-.tab{border-radius:999px;background:var(--bg)}
-.tab.sel,.tab.pinned{background:#fff;border-color:var(--pc);box-shadow:0 2px 8px rgba(29,36,51,.08)}
 .navbtn{border-radius:14px;box-shadow:0 1px 2px rgba(29,36,51,.05)}
 .box{border-radius:50%}
 .c.done .box,.mrow.done .box{background:var(--pc)}
@@ -239,8 +228,6 @@ textarea.inp{font-size:16px}
 .mobile #weeklabel{min-width:0;flex:1 1 auto;font-size:16px;white-space:nowrap}
 .mobile #weeklabel small{font-size:12px}
 .mobile #lockind button{min-height:44px;padding:0 8px;font-size:14px}
-.mobile .tab-name{font-size:16px;max-width:110px}
-.mobile .tab-main{padding-left:6px}
 .mobile #ghead,.mobile #gfoot{display:none}
 .mobile #board{padding:0}
 .mobile #daystrip{display:grid;grid-template-columns:repeat(7,1fr);grid-gap:5px;padding:10px 10px 4px;flex:0 0 auto}
@@ -310,13 +297,6 @@ textarea.inp{font-size:16px}
 :root{--cal:#1f8a7a;--cal-bg:#e2f3f0;--cal-ink:#14594f}
 #main{flex:1 1 auto;display:flex;min-height:0;min-width:0}
 #main > #board{flex:1 1 0;min-width:0}
-#calpanel{display:none;flex:0 0 268px;flex-direction:column;background:#fff;margin:6px 6px 6px 0;border-radius:18px;box-shadow:var(--shadow);overflow:hidden;min-height:0}
-.withpanel #calpanel{display:flex}
-.calhead{display:flex;align-items:center;padding:12px 12px 8px 14px;flex:0 0 auto}
-.caltitle{flex:1 1 auto;min-width:0}
-.caltitle b{display:block;font-size:18px}
-.caldate{display:block;font-size:13px;color:var(--muted)}
-.calmax{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink);flex:0 0 auto;padding:0}
 .callist{flex:1 1 auto;overflow-y:auto;padding:0 8px 8px;min-height:0;-webkit-overflow-scrolling:touch}
 .calempty{color:var(--muted);text-align:center;padding:20px 8px;font-size:15px}
 .cev{display:flex;width:100%;text-align:left;background:var(--cal-bg);border:0;border-left:4px solid var(--cal);border-radius:10px;padding:8px 10px;margin:0 0 6px;min-height:48px}
@@ -327,11 +307,8 @@ textarea.inp{font-size:16px}
 .cev.past{opacity:.5}
 .cev.now{background:var(--cal);color:#fff}
 .cev.now .ct,.cev.now .cl{color:#fff}
-.cmorebtn{width:100%;border:0;background:none;color:var(--cal);font-weight:700;min-height:44px}
 .calfoot{padding:6px 12px 10px;font-size:12px;color:var(--muted);text-align:center;flex:0 0 auto}
 .calfoot.err{color:var(--danger)}
-.calcard{background:#fff;border-radius:22px;box-shadow:var(--shadow);margin:10px 0 4px;padding-bottom:4px}
-.calcard .callist{padding:0 10px 4px;overflow:visible}
 .evwhen{font-weight:700;margin-bottom:8px}
 .evloc{margin-bottom:8px}
 .evdesc{white-space:pre-wrap;color:var(--muted);word-wrap:break-word}
@@ -347,7 +324,6 @@ textarea.inp{font-size:16px}
 .calseg button:first-child{border-radius:12px 0 0 12px}
 .calseg button:last-child{border-radius:0 12px 12px 0;border-left:0}
 .calseg button.on{background:var(--cal);border-color:var(--cal);color:#fff}
-.calclose{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;margin:2px}
 .calbody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 @media (max-width:700px){
   .dialog.cal{max-height:100%;height:100%;border-radius:0}
@@ -400,8 +376,6 @@ textarea.inp{font-size:16px}
 .c .box,.mcheck .box{margin:0 auto}
 .tcell,.minfo{text-align:center}
 .dchip > span{display:block;text-align:center}
-.tab-main > span{vertical-align:middle}
-.tab-name{display:inline-block}
 .switch > i{vertical-align:middle}
 .cev > span{display:inline-block;vertical-align:top}
 .cev .cx{width:calc(100% - 104px)}
@@ -414,13 +388,6 @@ textarea.inp{font-size:16px}
 #app{position:fixed;left:0;top:0;right:0;bottom:0;height:auto}
 #main{position:relative;flex:1 1 0px;height:0}
 #main > #board{position:absolute;left:0;top:0;right:0;bottom:0}
-#calpanel{position:absolute;top:0;right:0;bottom:0;width:268px}
-.withpanel #main > #board{right:274px}
-@media (max-width:970px){
-  .withpanel #main > #board{right:252px}
-  .withpanel #calpanel{width:246px}
-}
-#calpanel .cl{word-wrap:break-word}
 .pigrow .pinfo{margin-left:4px}
 .pigrow .pinfo .btn{padding:0 10px}
 #app.tablet{display:block}
@@ -429,12 +396,190 @@ textarea.inp{font-size:16px}
 .tablet #gfoot,.tablet #gscroll{position:absolute;left:6px;right:6px;bottom:0}
 .tablet #gscroll{top:72px;bottom:94px;overflow-x:hidden}
 .mobile #gscroll{flex:1 1 0px;height:0}
+
+/* =====================================================================
+   Kalender im Mittelpunkt, viel Weiß, Pastell nur für Personen und Termine
+   ===================================================================== */
+:root{--bg:#fff;--ink:#20232e;--muted:#7a7f90;--line:#eceef3;--dim:#f3f4f8;--accent:#3f5be0;--pcl:#e6e9f0;--shadow:none}
+#app{background:#fff}
+.overlay{z-index:70}
+.overlay.calov{z-index:50;padding:0;background:#fff;align-items:stretch}
+
+/* Menü */
+#side{position:fixed;z-index:60;background:#fff;left:0;right:0;bottom:0;height:60px;border-top:1px solid var(--line)}
+#side button{border:0;background:none;text-align:center;font-size:12px;font-weight:500;color:var(--muted);padding:0;border-radius:0}
+#side button > span{display:block}
+#side .ni{font-size:22px;line-height:28px}
+#side button.on{color:var(--ink);font-weight:700}
+#side button[disabled]{opacity:.35}
+body:not(.wide) #side{display:flex}
+body:not(.wide) #side button{flex:1 1 0;height:60px}
+body:not(.wide) #app{bottom:60px}
+body:not(.wide) .calov{bottom:60px}
+.wide #side{top:0;right:auto;width:84px;height:auto;border:0;border-right:1px solid var(--line);padding-top:14px}
+.wide #side button{display:block;width:84px;height:68px;margin-bottom:6px;border-left:3px solid transparent}
+.wide #side button.on{border-left-color:var(--accent)}
+.wide #gear{position:absolute;bottom:6px;left:0}
+.wide #app{left:84px}
+.wide .calov{left:84px}
+
+/* Kopf */
+#top{display:block;padding:10px 14px 0;background:#fff;box-shadow:none;position:relative}
+#top:after{content:"";display:block;clear:both}
+#clock{float:left;height:48px;line-height:48px;white-space:nowrap;font-size:19px;font-weight:600}
+#clock b{float:right;font-weight:600;margin-left:12px;padding-left:12px;position:relative}
+#clock b:before{content:"";position:absolute;left:0;top:15px;height:18px;border-left:1px solid #cfd3de}
+#weeknav,#calslot,#lockind{float:right}
+#weeknav{margin:0;height:48px}
+#lockind{margin:2px 8px 0 0}
+#lockind button{min-height:44px;border-radius:22px;padding:0 14px}
+.calview #weeknav{display:none}
+.navbtn{border:1px solid var(--line);border-radius:22px;min-height:44px;min-width:44px;font-size:14px;font-weight:600}
+.calbar{border:0;padding:0;height:48px;flex-wrap:nowrap}
+.calnav .btn{min-height:44px;min-width:44px;border-radius:22px;border-color:var(--line);font-size:14px;padding:0 13px;margin:0 2px}
+.caltitle2{font-size:16px;font-weight:600;min-width:0;padding:0 10px;white-space:nowrap}
+.calseg{margin:0 0 0 6px}
+.calseg button{font-size:14px;border-color:var(--line);padding:0 14px}
+.calseg button:first-child{border-radius:22px 0 0 22px}
+.calseg button:last-child{border-radius:0 22px 22px 0}
+.calseg button.on{background:var(--dim);border-color:var(--line);color:var(--ink)}
+
+/* Personenleiste */
+#tabs{clear:both;display:flex;padding:10px 0 10px;overflow-x:auto}
+.person{flex:1 1 0;min-width:112px;height:44px;border:0;border-radius:10px;background:var(--pcl);text-align:left;padding:0 12px 0 8px;margin-right:8px;white-space:nowrap;overflow:hidden;line-height:44px}
+.person:last-child{margin-right:0}
+.person .avatar{width:30px;height:30px;line-height:30px;vertical-align:middle;font-size:15px}
+.person .pname{margin-left:8px;font-size:16px;font-weight:600;vertical-align:middle}
+.person .pcount{float:right;font-size:15px;font-weight:600;color:var(--ink);opacity:.7}
+.person.on{box-shadow:inset 0 0 0 2px var(--pc)}
+.avatar.photo{background-size:cover;background-position:center}
+
+/* Kalender */
+.calbody{border-top:1px solid var(--line)}
+.wkhead{border:0;padding:6px 0}
+.whd{font-size:15px;color:var(--ink);font-weight:500}
+.whd b{font-size:17px;font-weight:600}
+.whd.today b{background:var(--accent)}
+.wkall{border-bottom:1px solid var(--line)}
+.wkcol,.wkcol.today{background-color:#fff}
+.wkhours div{font-size:12px}
+.wev{background-color:var(--pcl);color:var(--ink);border:0;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer}
+.wev b{font-size:13px;font-weight:600}
+.wev .wt{display:block;opacity:.65;margin-top:1px}
+.wev .who{display:block;margin-top:5px}
+.wev .who .avatar{width:20px;height:20px;font-size:11px;margin-right:3px}
+.nowline{background:var(--accent)}
+.cchip,.cchip.all{background-color:var(--pcl);color:var(--ink);border-radius:5px;font-size:12px;font-weight:500;padding:2px 6px}
+.cday.out{background:#fff}
+.cday.out .cnum{color:#b9bdc9}
+.cdot{background:var(--accent)}
+.cev{background-color:var(--pcl);border:0;border-radius:10px}
+.cev .ct{color:var(--ink);opacity:.65;font-weight:500}
+.cev .cl{color:var(--ink);opacity:.65}
+.cev.now{background-color:var(--pcl);color:var(--ink)}
+.cev.now .ct,.cev.now .cl{color:var(--ink)}
+.agd{color:var(--ink)}
+
+/* Aufgaben auf dem Handy */
+.tablet #gscroll,.tablet #gfoot{left:14px;right:14px}
+.mcard{box-shadow:none;border-radius:0;margin:0;border-bottom:1px solid var(--line)}
+.mhead{padding:8px 10px;min-height:60px}
+.mhead .avatar{width:32px;height:32px;font-size:16px}
+.mname{color:var(--ink);font-size:17px;font-weight:600}
+.mprog,.mbar{display:none}
+.mcard .pf{background:none;border:0;padding:0;display:block;white-space:nowrap;flex:0 0 auto}
+.mcard .pigwrap,.mcard .pinfo{display:inline-block;vertical-align:middle}
+.mcard .pigwrap{width:60px;height:46px}
+.mcard .pigwrap .pig{transform:scale(.6);transform-origin:0 0;-webkit-transform:scale(.6);-webkit-transform-origin:0 0}
+.mcard .pig.wobble{-webkit-animation:none;animation:none}
+.mcard .coin{left:14px}
+.mcard .pinfo{margin-left:4px}
+.mcard .pinfo .btn{display:none}
+.mcard .amount{font-size:19px;font-weight:600}
+.mgrid{border:0;padding:0 6px 8px;grid-gap:0 6px;grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
+.mrow{flex-direction:row;border-bottom:1px solid var(--line);padding:0;min-height:62px}
+.minfo{flex:1 1 auto;width:auto;min-height:60px}
+.minfo .ticon.emo,.minfo .ticon.ini{width:42px;height:42px}
+.minfo .ticon.emo{font-size:30px;background:none}
+.ticon.emo{background:none}
+.mcheck{flex:0 0 48px;width:48px;height:60px}
+.mrow .box{width:34px;height:34px;font-size:18px;border:2px solid #cfd3de}
+.mrow.done .box{background:var(--pc);border-color:var(--pc)}
+.mrow.done .ticon{opacity:.4}
+.mrow.lock .box:after{right:-6px;bottom:-7px;font-size:12px}
+
+/* Aufgaben: Woche */
+.ph{font-size:15px;font-weight:600}
+.dh{font-size:12px;border-bottom:1px solid var(--line)}
+.dh.today{background:none;color:var(--accent);border-radius:0}
+.dh.today b{color:var(--accent)}
+.c,.c.nd,.c.na,.c.today,.c.today.nd{background:#fff}
+.c .box{border:2px solid #cfd3de}
+.c.today.open .box{border-color:var(--pc)}
+.c.done .box{border-color:var(--pc)}
+.ph,.pstart,.pf{border-left-width:1px}
+.pigrow{border-top:1px solid var(--line)}
+.btn{border-color:var(--line)}
+.btn.primary{background:var(--accent)}
+
+/* Fotos */
+.photobtn{padding:4px}
+.photobtn .avatar{width:38px;height:38px;vertical-align:middle}
+.photoview{text-align:center;padding:6px 0 12px}
+.photoview .avatar{width:150px;height:150px;font-size:60px}
+
+/* Handy */
+.mobile #top{padding:6px 8px 0}
+.mobile #clock{display:none}
+.mobile #weeknav{float:none;display:flex}
+.mobile.calview #weeknav{display:none}
+.mobile #lockind{float:none;position:absolute;right:8px;top:6px;margin:0}
+.mobile #calslot{float:none}
+.mobile .calbar{height:auto;flex-wrap:wrap}
+.mobile .person{flex:0 0 auto;min-width:0}
+.mobile .person .pcount{margin-left:12px}
+.mobile .mcard .pf{margin-left:auto}
+.dchip{box-shadow:none;background:var(--dim)}
+@media (min-width:700px) and (max-width:900px){.calnav .btn{padding:0 9px}.caltitle2{font-size:14px;padding:0 6px}.calseg button{padding:0 10px}#clock{font-size:16px}#clock b{margin-left:8px;padding-left:8px}}
+/* Feinschliff */
+.calov .dialog{box-shadow:none}
+.wev b{word-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.person .pcount{line-height:44px}
+.c.lock .box:after{content:none}
+.pigrow .pf{white-space:nowrap}
+.pigrow .pigwrap{width:60px;height:46px}
+.pigrow .pigwrap .pig{transform:scale(.6);transform-origin:0 0;-webkit-transform:scale(.6);-webkit-transform-origin:0 0}
+.pigrow .pig.wobble{-webkit-animation:none;animation:none}
+.pigrow .coin{left:14px}
+.pigrow .pinfo .btn{display:none}
+.pigrow .amount{font-size:19px;font-weight:600}
+.mobile .person{flex:1 1 0;min-width:104px;padding:0 8px 0 6px;margin-right:6px}
+.mobile .person:last-child{margin-right:0}
+.mobile .person .avatar{width:24px;height:24px;font-size:13px}
+.mobile .person .pname{font-size:14px;margin-left:5px}
+.mobile .person .pcount{font-size:13px;margin-left:4px}
+
+/* Handy: ein ruhiger Kreis je Aufgabe */
+.mgrid{padding:0 8px 12px;grid-gap:18px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mrow{display:block;border:0;min-height:0;text-align:center}
+.spot{position:relative;width:68px;height:68px;margin:0 auto}
+.mcheck{display:block;width:68px;height:68px;border-radius:50%;background:var(--dim);padding:0;text-align:center}
+.mcheck .ticon.emo,.mcheck .ticon.ini{width:44px;height:44px;vertical-align:middle}
+.mcheck .ticon.emo{font-size:31px}
+.mrow.done .mcheck{background:var(--pcl)}
+.mrow.done .ticon{opacity:.28}
+.mrow .box,.mrow.done .box{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border:2px solid #fff;font-size:14px;margin:0;pointer-events:none}
+.mrow.lock .box:after{content:none}
+.mrow.lock .mcheck,.mrow.fut .mcheck{opacity:.5}
+.manage{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;min-height:44px;padding:0 16px}
+.mobile .mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="top">
-    <div id="tabs"></div>
+    <div id="clock"></div>
+    <div id="calslot"></div>
     <div id="weeknav">
       <button class="navbtn" id="prevw" aria-label="Vorherige Woche">&#9664;</button>
       <div id="weeklabel"></div>
@@ -442,8 +587,7 @@ textarea.inp{font-size:16px}
       <button class="navbtn today-btn" id="todayw">Heute</button>
     </div>
     <div id="lockind"></div>
-    <button id="banks" aria-label="Sparschweine anzeigen" title="Sparschweine anzeigen">&#128055;</button>
-    <button disabled id="gear" aria-label="Einstellungen">&#9881;&#65039;</button>
+    <div id="tabs"></div>
   </header>
   <div id="banner"></div>
   <div id="main">
@@ -453,9 +597,14 @@ textarea.inp{font-size:16px}
     <div id="gscroll"><div id="gbody" class="grid"></div><div id="gextra"></div></div>
     <div id="gfoot"></div>
   </div>
-  <aside id="calpanel" aria-label="Kalender heute"></aside>
   </div>
 </div>
+<nav id="side" aria-label="Hauptmenü">
+  <button id="navcal"><span class="ni">&#128197;</span><span>Kalender</span></button>
+  <button id="navtasks"><span class="ni">&#9989;</span><span>Aufgaben</span></button>
+  <button id="banks"><span class="ni">&#128055;</span><span>Sparen</span></button>
+  <button disabled id="gear"><span class="ni">&#9881;&#65039;</span><span>Optionen</span></button>
+</nav>
 <div id="modals"></div>
 <div id="toast"></div>
 
@@ -467,7 +616,7 @@ textarea.inp{font-size:16px}
    Konstanten
    ===================================================================== */
 var STORE_KEY = 'haushaltsplaner.v2';
-var APP_VERSION = '1.14';
+var APP_VERSION = '2.0';
 var UNLOCK_MS = 120000;           /* PIN-Entsperrung: 2 Minuten */
 var PIN_MAX_FAILS = 5;
 var PIN_BLOCK_MS = 30000;
@@ -561,6 +710,11 @@ function sha256(msg) {
    DOM-Helfer
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
+function tint(c) {
+  var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
+  if (!m) return '#e9ebf3';
+  return 'rgb(' + [1, 2, 3].map(function (i) { return Math.round(parseInt(m[i], 16) * .34 + 255 * .66); }).join(',') + ')';
+}
 function h(tag, attrs, kids) {
   var el = document.createElement(tag), k, v;
   if (attrs) {
@@ -570,7 +724,7 @@ function h(tag, attrs, kids) {
       if (v === null || v === undefined || v === false) continue;
       if (k === 'class') el.className = v;
       else if (k === 'text') el.textContent = v;
-      else if (k === 'style') { for (var s in v) if (v.hasOwnProperty(s)) el.style.setProperty(s, v[s]); }
+      else if (k === 'style') { for (var s in v) if (v.hasOwnProperty(s)) { el.style.setProperty(s, v[s]); if (s === '--pc') el.style.setProperty('--pcl', tint(v[s])); } }
       else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
       else if (k === 'value' || k === 'disabled' || k === 'checked') el[k] = v;
       else el.setAttribute(k, v === true ? '' : v);
@@ -617,6 +771,7 @@ function taskIcon(icon, title) {
   return h('span', { class: 'ticon ini', style: { background: hashColor(String(title || '').trim().toLowerCase()) } }, initials(title));
 }
 function avatarEl(p) {
+  if (p.photo) return h('span', { class: 'avatar photo', role: 'img', 'aria-label': p.name, style: { 'background-image': 'url("' + p.photo + '")', 'background-color': p.color } });
   return h('span', { class: 'avatar', style: { background: p.color } }, p.avatar || initials(p.name).charAt(0));
 }
 
@@ -634,7 +789,7 @@ function toast(msg) {
    ===================================================================== */
 var data = null;
 var ui = {
-  today: todayStr(), weekOffset: 0, unlockedUntil: 0,
+  view: 'cal', focus: null, today: todayStr(), weekOffset: 0, unlockedUntil: 0,
   lsOk: true, idbOk: false, pinFails: 0, pinBlockedUntil: 0
 };
 
@@ -660,7 +815,8 @@ function normalize(o) {
   d.profiles = o.profiles.filter(function (p) { return p && p.id && !seen[p.id] && (seen[p.id] = 1); }).map(function (p, i) {
     return {
       id: String(p.id), name: String(p.name || 'Profil'), color: typeof p.color === 'string' ? p.color : COLORS[i % COLORS.length],
-      avatar: typeof p.avatar === 'string' ? p.avatar : '', pinned: !!p.pinned,
+      avatar: typeof p.avatar === 'string' ? p.avatar : '',
+      photo: typeof p.photo === 'string' && p.photo.length < 80000 && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(p.photo) ? p.photo : '', pinned: !!p.pinned,
       payouts: (Array.isArray(p.payouts) ? p.payouts : []).filter(function (x) { return x && cents(x.amount) > 0; })
         .map(function (x) { return { date: String(x.date || ''), amount: cents(x.amount) / 100 }; })
     };
@@ -1039,32 +1195,27 @@ function setPinFlow(cb, noCancel) {
    Kopfzeile: Tabs, Wochennavigation, Sperranzeige
    ===================================================================== */
 function shownProfiles() {
-  var pinned = data.profiles.filter(function (p) { return p.pinned; });
-  if (pinned.length) return pinned;
-  var s = profileById(data.settings.selected) || data.profiles[0];
-  return s ? [s] : [];
+  var f = ui.focus && profileById(ui.focus);
+  return f ? [f] : data.profiles;
 }
+function dayCount(p, day) {
+  var r = { due: 0, done: 0 };
+  data.tasks.forEach(function (t) {
+    var info = cellInfo(t, p, getAssign(t.id, p.id), day);
+    if (info.active) { r.due++; if (info.done) r.done++; }
+  });
+  return r;
+}
+/* Antippen zeigt die Aufgaben dieser Person, noch einmal antippen wieder alle. */
 function renderTabs() {
-  var el = $('tabs');
+  var el = $('tabs'), day = ui.dayView || ui.mobile ? curSelDay(currentWeekDates()) : ui.today;
   el.innerHTML = '';
-  var shown = shownProfiles();
-  var anyPinned = data.profiles.some(function (p) { return p.pinned; });
   data.profiles.forEach(function (p) {
-    var sel = !anyPinned && shown[0] === p;
-    var tab = h('div', { class: 'tab' + (sel ? ' sel' : '') + (p.pinned ? ' pinned' : ''), style: { '--pc': p.color } }, [
-      h('button', {
-        class: 'tab-main', 'aria-label': 'Profil ' + p.name + ' anzeigen',
-        onclick: function () {
-          if (anyPinned && !p.pinned) { toast('Es werden die gepinnten Profile angezeigt. Pin lösen für Einzelansicht.'); return; }
-          data.settings.selected = p.id; save(); renderAll();
-        }
-      }, [avatarEl(p), h('span', { class: 'tab-name' }, p.name)]),
-      h('button', {
-        class: 'pinbtn', 'aria-label': p.pinned ? 'Pin lösen' : 'Anpinnen', title: p.pinned ? 'Pin lösen' : 'Anpinnen',
-        onclick: function () { p.pinned = !p.pinned; if (!p.pinned) data.settings.selected = p.id; save(); renderAll(); }
-      }, '📌')
-    ]);
-    el.appendChild(tab);
+    var c = dayCount(p, day), on = ui.focus === p.id;
+    el.appendChild(h('button', { class: 'person' + (on ? ' on' : ''), style: { '--pc': p.color }, 'aria-pressed': on ? 'true' : 'false',
+      'aria-label': p.name + ', ' + c.done + ' von ' + c.due + ' Aufgaben erledigt',
+      onclick: function () { ui.focus = on ? null : p.id; setView('tasks', true); } },
+      [h('span', { class: 'pcount' }, c.done + '/' + c.due), avatarEl(p), h('span', { class: 'pname' }, p.name)]));
   });
 }
 function currentWeekDates() {
@@ -1109,11 +1260,16 @@ function renderBanner() {
    ===================================================================== */
 var piggies = {};   /* profileId -> Sparschwein-Komponente */
 var fitFrame = null;
+function placeCal() {
+  var o = document.querySelector('.calov');
+  if (o) o.style.top = Math.ceil($('top').getBoundingClientRect().height + $('banner').getBoundingClientRect().height) + 'px';
+}
 function fitBoard() {
   fitFrame = null;
   if (!data) return;
   var app = $('app'), main = $('main'), scroll = $('gscroll');
   if (ui.mobile) {
+    placeCal();
     app.style.height = main.style.top = scroll.style.top = scroll.style.bottom = '';
     return;
   }
@@ -1126,6 +1282,7 @@ function fitBoard() {
   main.style.top = top + 'px';
   scroll.style.top = head + 'px';
   scroll.style.bottom = foot + 'px';
+  placeCal();
 }
 function scheduleFit() {
   if (fitFrame === null) fitFrame = requestAnimationFrame(fitBoard);
@@ -1186,11 +1343,31 @@ function layoutVars(nColumns) {
   return taskW;
 }
 
-function showCalPanel(width) { return calActive() && width >= 700; }
-/* Passt die Woche nicht neben den Kalender (mindestens 44 px je Feld), zeigt das Raster nur einen Tag.
-   80 px für Aufgabenspalte und Ränder, der Rest für die Kalenderspalte. */
-function needsDayView(width, nProfiles) {
-  return showCalPanel(width) && width - 80 - (width <= 970 ? 252 : 274) < nProfiles * 7 * 44;
+
+/* Die Woche bleibt, solange jedes Feld mindestens 36 px breit ist. Sonst zeigt dasselbe Raster nur einen Tag.
+   84 px Menü, 28 px Rand, 12 px Innenabstand, 68 px Aufgabenspalte. */
+function weekFits(width, nProfiles) { return width - 192 >= nProfiles * 7 * 36; }
+
+/* --- Hauptmenü --- */
+var closeCalView = null;
+function markNav() {
+  $('navcal').className = closeCalView ? 'on' : '';
+  $('navtasks').className = closeCalView ? '' : 'on';
+  $('navcal').style.display = calActive() ? '' : 'none';
+}
+function setView(v, keep) {
+  var same = ui.view === v;
+  ui.view = v;
+  if (!keep) ui.focus = null;
+  if (!keep || !same) { ui.weekOffset = 0; ui.selDay = ui.today; }
+  renderAll();
+}
+function renderClock() {
+  var d = new Date(), t = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  var key = ui.today + t, el = $('clock');
+  if (el.getAttribute('data-k') === key) return;
+  el.setAttribute('data-k', key); el.innerHTML = '';
+  appendKids(el, [h('b', null, t), h('span', null, DAYS[isoDay(ui.today) - 1] + ', ' + (+ui.today.slice(8)) + '. ' + MONTHS[+ui.today.slice(5, 7) - 1])]);
 }
 
 function renderBoard() {
@@ -1198,20 +1375,31 @@ function renderBoard() {
   var head = $('ghead'), body = $('gbody'), foot = $('gfoot'), extra = $('gextra');
   var profs = shownProfiles();
   var dates = currentWeekDates();
-  var aw = $('app').clientWidth;
-  boardWidth = aw;
+  var aw = window.innerWidth;
   ui.mobile = aw < 700;
+  var showCal = ui.view === 'cal' && calActive();
+  if (!showCal && closeCalView) closeCalView();
+  ui.cards = ui.mobile;
+  ui.dayView = !ui.mobile && !weekFits(aw, profs.length);
+  document.body.className = ui.mobile ? '' : 'wide';
+  boardWidth = aw;
   var acls = ui.mobile ? 'mobile' : 'tablet';
   cal.wasActive = calActive();
   if (cal.wasActive) acls += ' calon';
-  if (showCalPanel(aw)) acls += ' withpanel';
-  ui.dayView = needsDayView(aw, profs.length);
   if (ui.dayView) dates = [curSelDay(dates)];
   renderWeekNav();
   $('app').className = acls;
-  $('banks').className = data.profiles.length ? 'available' : '';
+  $('banks').disabled = !data.profiles.length;
+  if (showCal) {
+    $('app').className += ' calview';
+    renderTabs(); renderClock();
+    $('daystrip').innerHTML = head.innerHTML = body.innerHTML = extra.innerHTML = foot.innerHTML = '';
+    if (!closeCalView) openCalendar();
+    scheduleFit();
+    return;
+  }
+  renderTabs(); markNav(); renderClock();
   scheduleFit();
-  renderCalPanel();
   $('daystrip').innerHTML = '';
   head.innerHTML = ''; body.innerHTML = ''; extra.innerHTML = '';
   /* Sparschweine bleiben als Knoten erhalten (Animationen nicht unterbrechen) */
@@ -1227,7 +1415,7 @@ function renderBoard() {
     return;
   }
 
-  if (ui.mobile) { renderMobile(profs, dates); return; }
+  if (ui.cards) { renderMobile(profs, dates); return; }
 
   var nd = dates.length;
   var taskWidth = layoutVars(profs.length * nd);
@@ -1314,7 +1502,6 @@ function renderMobile(profs, dates) {
   var sel = curSelDay(dates);
   ui.selDay = sel;
   body.innerHTML = ''; extra.innerHTML = ''; strip.innerHTML = '';
-  if (calActive()) body.appendChild(calCard());
 
   /* Tagesleiste mit Status je Tag */
   dates.forEach(function (d, di) {
@@ -1349,32 +1536,28 @@ function renderMobile(profs, dates) {
       h('div', { class: 'mhead' }, [avatarEl(p), h('div', { class: 'mname' }, p.name), h('div', { class: 'mprog' }, due ? done + ' von ' + due : '–')]),
       due ? h('div', { class: 'mbar' }, h('i', { style: { width: Math.round(100 * done / due) + '%' } })) : null
     ]);
+    var pg = piggies[p.id];
+    if (!pg) pg = piggies[p.id] = makePiggy(p);
+    pg.update(p);
+    card.firstChild.appendChild(pg.root);
     var tiles = h('div', { class: 'mgrid' });
     items.forEach(function (it) {
       var t = it.t, info = it.info;
       var cls = 'mrow' + (info.done ? ' done' : ' open') + (info.rel === 'future' ? ' fut' : '') + (info.rel === 'past' && !isUnlocked() ? ' lock' : '');
-      tiles.appendChild(h('div', { class: cls }, [
-        h('button', { class: 'minfo', 'data-task': t.id, title: t.title, 'aria-label': 'Aufgabe ' + t.title + ' öffnen' }, taskIcon(t.icon, t.title)),
-        h('button', { class: 'mcheck', 'data-t': t.id, 'data-p': p.id, 'data-d': sel, 'aria-label': t.title + (info.done ? ', erledigt' : ', offen') },
-          h('span', { class: 'box' }, info.done ? '✓' : ''))
-      ]));
+      tiles.appendChild(h('div', { class: cls }, h('div', { class: 'spot' }, [
+        h('button', { class: 'mcheck', 'data-t': t.id, 'data-p': p.id, 'data-d': sel, title: t.title, 'aria-label': t.title + (info.done ? ', erledigt' : ', offen'), 'aria-pressed': info.done ? 'true' : 'false' }, taskIcon(t.icon, t.title)),
+        info.done ? h('span', { class: 'box', 'aria-hidden': 'true' }, '✓') : null
+      ])));
     });
     if (items.length) card.appendChild(tiles);
     if (!items.length) card.appendChild(h('div', { class: 'mempty' }, data.tasks.length ? 'Nichts geplant 🎈' : 'Noch keine Aufgaben angelegt.'));
-    var pg = piggies[p.id];
-    if (!pg) pg = piggies[p.id] = makePiggy(p);
-    pg.update(p);
-    card.appendChild(pg.root);
     body.appendChild(card);
   });
 
   if (!data.tasks.length) {
     extra.appendChild(h('div', { class: 'mactions' }, h('button', { class: 'btn', onclick: function () { requirePin(createSampleTasks); } }, 'Standardaufgaben anlegen')));
   }
-  extra.appendChild(h('div', { class: 'mactions' }, [
-    h('button', { class: 'btn', onclick: openTaskList }, 'Alle Aufgaben'),
-    h('button', { class: 'btn primary', onclick: function () { requirePin(function () { openTaskMask(null); }); } }, '+ Neue Aufgabe')
-  ]));
+  extra.appendChild(h('button', { class: 'manage', onclick: openTaskList }, 'Aufgaben verwalten'));
   extra.appendChild(h('div', { class: 'ver' }, 'Version ' + APP_VERSION));
 }
 
@@ -1451,7 +1634,7 @@ function toggleCompletion(t, p, d) {
   else data.completions.splice(idx, 1);
   completionWeek = null;
   save();
-  if (ui.mobile) {
+  if (ui.cards) {
     renderBoard();
     var mc = $('gbody').querySelectorAll('.mcheck');
     for (var j = 0; j < mc.length; j++) {
@@ -1477,6 +1660,7 @@ function toggleCompletion(t, p, d) {
   var pg = piggies[p.id];
   if (pg && added) pg.animateTo(before, balance(p.id));
   else if (pg) pg.update(p);
+  renderTabs();
 }
 
 /* =====================================================================
@@ -1851,6 +2035,55 @@ function openTaskMask(taskId) {
 /* =====================================================================
    Verwaltungsbereich (hinter Zahnrad)
    ===================================================================== */
+/* Zeichnet ein Bild quadratisch und klein neu; turn dreht um 90 Grad (alte iPads ignorieren die Kameralage). */
+function squarePhoto(src, turn, done) {
+  var img = new Image();
+  img.onload = function () {
+    try {
+      var N = 192, c = document.createElement('canvas'), x = c.getContext('2d');
+      var w = img.naturalWidth, hh = img.naturalHeight, m = Math.min(w, hh);
+      c.width = c.height = N;
+      x.fillStyle = '#fff'; x.fillRect(0, 0, N, N);
+      if (turn) { x.translate(N, 0); x.rotate(Math.PI / 2); }
+      x.drawImage(img, (w - m) / 2, (hh - m) / 2, m, m, 0, 0, N, N);
+      done(c.toDataURL('image/jpeg', .82));
+    } catch (e) { done(''); }
+  };
+  img.onerror = function () { done(''); };
+  img.src = src;
+}
+function openPhoto(p, changed) {
+  if (!isUnlocked()) return;
+  var m = openModal('small'), parts = dialogParts(m, 'Foto für ' + p.name);
+  function close() { removeLockListener(close); m.close(); }
+  lockListeners.push(close);
+  function use(url) {
+    if (!url) { toast('Das Bild konnte nicht gelesen werden.'); return; }
+    if (!isUnlocked()) return;
+    p.photo = url; save(); changed(); paint();
+  }
+  var file = h('input', { type: 'file', accept: 'image/*', class: 'photofile', style: { display: 'none' }, onchange: function () {
+    var f = file.files && file.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { squarePhoto(rd.result, false, use); };
+    rd.onerror = function () { use(''); };
+    rd.readAsDataURL(f);
+    file.value = '';
+  } });
+  function paint() {
+    parts.body.innerHTML = '';
+    appendKids(parts.body, [
+      h('div', { class: 'photoview' }, avatarEl(p)), file,
+      h('button', { class: 'btn primary', onclick: function () { file.click(); } }, p.photo ? 'Anderes Foto' : 'Foto auswählen'),
+      p.photo ? h('button', { class: 'btn phototurn', onclick: function () { squarePhoto(p.photo, true, use); } }, 'Drehen') : null,
+      p.photo ? h('button', { class: 'btn danger', onclick: function () { p.photo = ''; save(); changed(); paint(); } }, 'Entfernen') : null,
+      h('p', { class: 'muted' }, 'Das Foto bleibt auf diesem Gerät und ist in deinen Backups enthalten.')
+    ]);
+  }
+  paint();
+  parts.foot.appendChild(h('button', { class: 'btn', onclick: close }, 'Fertig'));
+}
 function openSettings() {
   var m = openModal('wide');
   var exportText = null;
@@ -1880,7 +2113,8 @@ function openSettings() {
       ps.appendChild(h('div', { class: 'list-row' }, [
         h('button', { class: 'colorbtn', style: { background: p.color }, 'aria-label': 'Farbe wechseln',
           onclick: function () { var k = COLORS.indexOf(p.color); p.color = COLORS[(k + 1) % COLORS.length]; save(); build(); } }),
-        avInp,
+        h('button', { class: 'iconbtn photobtn', 'aria-label': 'Foto für ' + p.name, onclick: function () { openPhoto(p, build); } }, p.photo ? avatarEl(p) : '📷'),
+        p.photo ? null : avInp,
         h('div', { class: 'grow' }, nameInp),
         h('button', { class: 'iconbtn', disabled: i === 0, onclick: function () { move(data.profiles, i, -1); save(); build(); } }, '▲'),
         h('button', { class: 'iconbtn', disabled: i === data.profiles.length - 1, onclick: function () { move(data.profiles, i, 1); save(); build(); } }, '▼'),
@@ -2408,7 +2642,7 @@ function evTimeLabel(ev, date) {
 var CAL_KEY = 'haushaltsplaner.cal';
 var CAL_CACHE_KEY = 'haushaltsplaner.calcache';
 var HOUR_H = 48;                       /* Höhe einer Stunde in der Wochenansicht (muss zum CSS passen) */
-var cal = { cfg: { mode: 'off', url: '', token: '', view: 'month' }, ics: [], raws: [], fetchedAt: 0, error: '', cover: null, busy: false, views: [] };
+var cal = { cfg: { mode: 'off', url: '', token: '', view: 'week', ui: 2 }, ics: [], raws: [], fetchedAt: 0, error: '', cover: null, busy: false, views: [] };
 var calDraft = null;
 var calRequest = 0;
 /* Das Kalenderfeld erscheint nur, wenn ein Kalender verbunden ist, also mindestens einmal erfolgreich geladen wurde
@@ -2422,7 +2656,7 @@ function calLoadCfg() {
       cal.cfg.mode = ['off', 'demo', 'ics', 'worker'].indexOf(o.mode) >= 0 ? o.mode : 'off';
       cal.cfg.url = typeof o.url === 'string' ? o.url : '';
       cal.cfg.token = typeof o.token === 'string' ? o.token : '';
-      cal.cfg.view = o.view === 'week' ? 'week' : 'month';
+      cal.cfg.view = o.ui === 2 && o.view === 'month' ? 'month' : 'week';
     }
   } catch (e) { /* ohne Speicher: Kalender bleibt aus */ }
 }
@@ -2447,7 +2681,6 @@ function parseCalendar(ics) {
 }
 function calReparse() {
   cal.raws = parseCalendar(cal.ics);
-  cal.todayEvents = null;
 }
 function covers(cover, from, to) {
   return !!cover && cover.from <= from && cover.to >= to;
@@ -2559,7 +2792,6 @@ function calFetch(wantFrom, wantTo, done, target) {
     target.fetchedAt = Date.now();
     if (target === cal) {
       cal.ics = ics;
-      cal.todayEvents = null;
       calSaveCache();
     }
     finish(null);
@@ -2578,60 +2810,32 @@ function calStatusText() {
    ===================================================================== */
 var ICON_EXPAND = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+/* Steht der Name eines Kindes im Titel, bekommt der Termin dessen Farbe. Mehrere Kinder teilen sich die Fläche. */
+function evKids(ev) {
+  return data.profiles.filter(function (p) {
+    var n = p.name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return n.length > 1 && new RegExp('(^|[^a-zäöüß])' + n + 's?($|[^a-zäöüß])', 'i').test(ev.title || '');
+  });
+}
+function evStyle(ev, extra) {
+  var st = extra || {}, cols = evKids(ev).map(function (p) { return p.color; });
+  st['--pc'] = cols[0] || '#7b86a8';
+  if (cols.length > 1) st['background-image'] = 'linear-gradient(90deg,' + cols.map(function (c, i) {
+    return tint(c) + ' ' + Math.round(100 * i / cols.length) + '%,' + tint(c) + ' ' + Math.round(100 * (i + 1) / cols.length) + '%';
+  }).join(',') + ')';
+  return st;
+}
 function calEvRow(ev, date) {
   var now = Date.now();
   var past = date === ui.today && !ev.allDay && (ev.end > ev.start ? ev.end <= now : ev.start < now);
   var cur = date === ui.today && !ev.allDay && ev.start <= now && now < ev.end;
-  return h('button', { class: 'cev' + (past ? ' past' : '') + (cur ? ' now' : ''), onclick: function () { openEventDetail(ev, date); } }, [
+  return h('button', { class: 'cev' + (past ? ' past' : '') + (cur ? ' now' : ''), style: evStyle(ev), onclick: function () { openEventDetail(ev, date); } }, [
     h('span', { class: 'ct' }, evTimeLabel(ev, date)),
     h('span', { class: 'cx' }, [h('span', { class: 'cn' }, ev.title || '(ohne Titel)'), ev.location ? h('span', { class: 'cl' }, '📍 ' + ev.location) : null])
   ]);
 }
-function calMaxBtn() {
-  var b = h('button', { class: 'calmax', 'aria-label': 'Kalender vergrößern', title: 'Kalender vergrößern', onclick: function () { openCalendar(); } });
-  b.innerHTML = ICON_EXPAND;
-  return b;
-}
-/* Füllt einen Container mit Titel, heutigen Terminen und Status. max: Anzahl sichtbarer Termine. */
-function calFillToday(el, max) {
-  var oldList = el.querySelector('.callist');
-  var scroll = oldList ? oldList.scrollTop : 0;
-  el.innerHTML = '';
-  var known = cal.cfg.mode !== 'worker' || covers(cal.cover, ui.today, ui.today);
-  if (!cal.todayEvents || cal.todayEvents.date !== ui.today) {
-    cal.todayEvents = { date: ui.today, items: known ? calOnDate(cal.raws, ui.today) : [] };
-  }
-  var evs = cal.todayEvents.items;
-  el.appendChild(h('div', { class: 'calhead' }, [
-    h('div', { class: 'caltitle' }, [h('b', null, '📅 Heute'), h('span', { class: 'caldate' }, DAYS_LONG[isoDay(ui.today) - 1] + ', ' + fmtDM(ui.today))]),
-    calMaxBtn()
-  ]));
-  var list = h('div', { class: 'callist' });
-  if (!evs.length) list.appendChild(h('div', { class: 'calempty' }, known ? 'Heute keine Termine' : (cal.busy ? 'Lade Termine …' : 'Keine aktuellen Kalenderdaten')));
-  evs.slice(0, max).forEach(function (ev) { list.appendChild(calEvRow(ev, ui.today)); });
-  if (evs.length > max) list.appendChild(h('button', { class: 'cmorebtn', onclick: function () { openCalendar(); } }, '+ ' + (evs.length - max) + ' weitere'));
-  el.appendChild(list);
-  if (scroll) list.scrollTop = scroll;
-  var st = calStatusText();
-  if (st) el.appendChild(h('div', { class: 'calfoot' + (cal.error ? ' err' : ''), title: cal.error || '' }, st));
-}
-function renderCalPanel() {
-  var el = $('calpanel');
-  if (!el) return;
-  if (!$('app').classList.contains('withpanel')) { el.innerHTML = ''; return; }
-  calFillToday(el, 999);
-}
-function calCard() {
-  var el = h('div', { class: 'calcard' });
-  calFillToday(el, 4);
-  return el;
-}
-/* Wird nach neuen Daten und jede Minute aufgerufen: aktualisiert nur den Kalenderbereich. */
 function calChanged() {
   if (calActive() !== cal.wasActive) { renderBoard(); cal.views.slice().forEach(function (fn) { fn(); }); return; }   /* Kalender erscheint oder verschwindet: Layout neu aufbauen */
-  renderCalPanel();
-  var c = document.querySelector('.calcard');
-  if (c) calFillToday(c, 4);
   cal.views.slice().forEach(function (fn) { fn(); });
 }
 
@@ -2682,14 +2886,15 @@ function layoutLanes(items) {
 }
 
 function openCalendar() {
-  var m = openModal('cal');
-  m.dlg.parentNode.style.padding = '0';
+  if (closeCalView) return;
+  var m = openModal('cal'), shownDay = ui.today;
+  m.dlg.parentNode.className += ' calov';
   var extra = {}, viewEvents = [], loadTimer;
   var st = { view: cal.cfg.view, anchor: ui.today, scroll: -1 };
   var barEl = h('div', { class: 'calbar' }), bodyEl = h('div', { class: 'calbody' });
-  m.dlg.appendChild(barEl); m.dlg.appendChild(bodyEl);
+  $('calslot').appendChild(barEl); m.dlg.appendChild(bodyEl);
 
-  function narrow() { return $('app').clientWidth < 700; }
+  function narrow() { return window.innerWidth < 700; }
   function rangeOf() {
     var p = st.anchor.split('-'), y = +p[0], mo = +p[1];
     if (st.view === 'month') {
@@ -2717,8 +2922,10 @@ function openCalendar() {
     extra.request = 0;
     var i = cal.views.indexOf(renderContent);
     if (i >= 0) cal.views.splice(i, 1);
+    closeCalView = null; $('calslot').innerHTML = '';
     m.close();
   }
+  closeCalView = close; markNav();
   function setView(v) { st.view = v; cal.cfg.view = v; calSaveCfg(); st.scroll = -1; render(); }
 
   function buildBar() {
@@ -2733,9 +2940,9 @@ function openCalendar() {
       h('div', { class: 'calseg' }, [
         h('button', { class: 'segweek' + (st.view === 'week' ? ' on' : ''), onclick: function () { setView('week'); } }, 'Woche'),
         h('button', { class: 'segmonth' + (st.view === 'month' ? ' on' : ''), onclick: function () { setView('month'); } }, 'Monat')
-      ]),
-      h('button', { class: 'calclose', 'aria-label': 'Schließen', onclick: close }, '✕')
+      ])
     ]);
+    scheduleFit();
   }
 
   function monthEl() {
@@ -2757,7 +2964,7 @@ function openCalendar() {
         } else {
           var max = weeks > 5 ? 2 : 3;
           evs.slice(0, max).forEach(function (ev) {
-            cell.appendChild(h('span', { class: 'cchip' + (ev.allDay ? ' all' : '') }, (ev.allDay ? '' : hhmm(ev.start) + ' ') + (ev.title || '(ohne Titel)')));
+            cell.appendChild(h('span', { class: 'cchip' + (ev.allDay ? ' all' : ''), style: evStyle(ev) }, (ev.allDay ? '' : hhmm(ev.start) + ' ') + (ev.title || '(ohne Titel)')));
           });
           if (evs.length > max) cell.appendChild(h('span', { class: 'cmore' }, '+ ' + (evs.length - max) + ' weitere'));
         }
@@ -2782,12 +2989,13 @@ function openCalendar() {
     var r = rangeOf(), days = [], i;
     for (i = 0; i < 7; i++) days.push(addDays(r.from, i));
     var evs = calExpand(viewEvents, r.from, r.to);
+    var anyAll = evs.some(function (ev) { return ev.allDay; });
     var head = h('div', { class: 'wkhead' }, [h('div')].concat(days.map(function (d, di) {
       return h('div', { class: 'whd' + (d === ui.today ? ' today' : ''), 'data-date': d }, [DAYS[di], h('b', null, String(+d.slice(8)))]);
     })));
     var allRow = h('div', { class: 'wkall' }, [h('div', { class: 'lbl2' }, 'ganztägig')].concat(days.map(function (d) {
       return h('div', null, evs.filter(function (ev) { return ev.allDay && calDatesOf(ev, d, d).length; }).map(function (ev) {
-        return h('button', { class: 'cchip all', onclick: function () { openEventDetail(ev, d); } }, ev.title || '(ohne Titel)');
+        return h('button', { class: 'cchip all', style: evStyle(ev), onclick: function () { openEventDetail(ev, d); } }, ev.title || '(ohne Titel)');
       }));
     })));
     var hours = h('div', { class: 'wkhours' });
@@ -2802,19 +3010,22 @@ function openCalendar() {
       var col = h('div', { class: 'wkcol' + (d === ui.today ? ' today' : ''), 'data-date': d });
       layoutLanes(items).forEach(function (it) {
         var top = (it.s - dayStart) / 3600000 * HOUR_H, hgt = Math.max(20, (it.e - it.s) / 3600000 * HOUR_H - 2);
-        col.appendChild(h('button', {
-          class: 'wev', style: { top: top + 'px', height: hgt + 'px', left: (100 * it.lane / it.n) + '%', width: 'calc(' + (100 / it.n) + '% - 2px)' },
+        col.appendChild(h('div', { role: 'button', tabindex: '0',
+          class: 'wev', style: evStyle(it.ev, { top: top + 'px', height: hgt + 'px', left: (100 * it.lane / it.n) + '%', width: 'calc(' + (100 / it.n) + '% - 2px)' }),
           onclick: function () { openEventDetail(it.ev, d); }
-        }, [h('b', null, it.ev.title || '(ohne Titel)'), h('span', null, hhmm(it.ev.start))]));
+        }, [h('b', null, it.ev.title || '(ohne Titel)'), h('span', { class: 'wt' }, hhmm(it.ev.start) + (it.ev.end > it.ev.start ? '–' + hhmm(it.ev.end) : '')),
+          hgt >= 88 ? h('span', { class: 'who' }, evKids(it.ev).map(avatarEl)) : null]));
       });
       if (d === ui.today) col.appendChild(h('div', { class: 'nowline', style: { top: ((Date.now() - dayStart) / 3600000 * HOUR_H) + 'px' } }));
       return col;
     });
     var scroller = h('div', { class: 'wkscroll' }, h('div', { class: 'wkgrid', style: { height: (24 * HOUR_H) + 'px' } }, [hours].concat(cols)));
-    return { top: [head, allRow], scroller: scroller };
+    return { top: anyAll ? [head, allRow] : [head], scroller: scroller };
   }
 
   function renderContent() {
+    /* Dauerbetrieb: um Mitternacht dem neuen Tag folgen */
+    if (shownDay !== ui.today) { shownDay = st.anchor = ui.today; buildBar(); }
     var old = bodyEl.querySelector('.wkscroll, .agenda');
     if (old) st.scroll = old.scrollTop;
     bodyEl.innerHTML = '';
@@ -2883,7 +3094,7 @@ function calSettingsSection(rebuild) {
     d.mode === 'ics' ? 'Direkter Abruf. Funktioniert nur, wenn der Anbieter das Laden von anderen Seiten erlaubt (CORS).' :
     d.mode === 'worker' ? 'Der Worker liest den iCloud-Familienkalender und stellt ihn der App bereit. Einrichtung: docs/KALENDER.md' : ''));
   sec.appendChild(h('button', { class: 'btn primary calsave', onclick: function () {
-    cal.request = 0; cal.busy = false; cal.todayEvents = null;
+    cal.request = 0; cal.busy = false;
     cal.cfg.mode = d.mode;
     cal.cfg.url = (d.mode === 'worker' || d.mode === 'ics') ? calNormUrl(d.url, d.mode === 'worker') : '';
     cal.cfg.token = d.mode === 'worker' ? (d.token || '').trim() : '';
@@ -2933,15 +3144,16 @@ function renderAll() { renderTabs(); renderWeekNav(); renderBoard(); renderLock(
 $('prevw').addEventListener('click', function () { shiftDay(ui.dayView ? -1 : -7); });
 $('nextw').addEventListener('click', function () { shiftDay(ui.dayView ? 1 : 7); });
 $('todayw').addEventListener('click', function () { ui.weekOffset = 0; ui.selDay = ui.today; renderWeekNav(); renderBoard(); });
+$('navcal').addEventListener('click', function () { setView('cal'); });
+$('navtasks').addEventListener('click', function () { setView('tasks'); });
 $('gear').addEventListener('click', function () { requirePin(openSettings, 'Einstellungen'); });
 
 var resizeTimer = null;
 var boardWidth = 0;
 function resizeBoard() {
   if (!data) return;
-  var width = $('app').clientWidth;
-  var panel = showCalPanel(width);
-  if (width !== boardWidth || panel !== $('app').classList.contains('withpanel')) {
+  var width = window.innerWidth;
+  if (width !== boardWidth) {
     renderBoard();
     cal.views.slice().forEach(function (fn) { fn(); });
   } else scheduleFit();
@@ -2978,6 +3190,7 @@ function tick() {
   refreshDay();
 }
 setInterval(tick, 1000);
+setInterval(function () { if (data) renderClock(); }, 1000);
 function resumeBoard() {
   if (document.hidden) return;
   tick();

@@ -82,6 +82,7 @@ async function open(opts) {
     return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'application/json' }, cors), body: JSON.stringify({ calendar: 'Familie', ics: state.ics }) });
   });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.install({ time: new Date(NOW) });
@@ -115,7 +116,10 @@ async function rowsOf(loc) {
   for (let i = 0; i < n; i++) out.push((await loc.nth(i).locator('.ct').innerText()).trim() + ' ' + (await loc.nth(i).locator('.cn').innerText()).trim());
   return out;
 }
-async function openMax(h) { await h.page.locator('.calmax').first().click(); await h.page.waitForSelector('.dialog.cal'); }
+/* Der Kalender ist die Startansicht und beginnt mit der Woche. */
+async function openMax(h) { await h.page.locator('.segmonth').click(); await h.page.waitForSelector('.cgrid'); }
+const TODAYCOL = '.wkcol[data-date="2026-11-18"]';
+const shownEvents = (h) => h.page.locator('.wev, .agenda .cev').count();
 const title = (h) => h.page.locator('.caltitle2').innerText();
 
 /* Zeigt Instanzen als Text in lokaler Zeit (Berlin) */
@@ -229,33 +233,28 @@ describe('Wiederholungen', () => {
 
 /* =========================================================== Oberfläche */
 for (const layout of Object.keys(LAYOUTS)) {
-  describe(`Heute-Liste [${layout}]`, () => {
-    test('zeigt die heutigen Termine sortiert: ganztägig zuerst, abgesagte fehlen', async () => {
+  describe(`Startansicht [${layout}]`, () => {
+    test('zeigt die Termine der Woche, abgesagte fehlen', async () => {
       const h = await open({ layout });
-      const sel = layout === 'wide' ? '#calpanel .cev' : '.calcard .cev';
-      assert.deepEqual(await rowsOf(h.page.locator(sel)), ['ganztägig Müllabfuhr', '08:00–09:00 Frühstück', '09:30–11:00 Laufender Termin', '15:00–16:00 Zahnarzt Leah']);
-    });
-    test('Vergangenes ist abgeblendet, Laufendes hervorgehoben, Ort sichtbar', async () => {
-      const h = await open({ layout });
-      const base = layout === 'wide' ? '#calpanel' : '.calcard';
-      assert.equal(await h.page.locator(base + ' .cev.past').count(), 1);
-      assert.match(await h.page.locator(base + ' .cev.past').innerText(), /Frühstück/);
-      assert.match(await h.page.locator(base + ' .cev.now').innerText(), /Laufender Termin/);
-      assert.match(await h.page.locator(base).innerText(), /Praxis Dr\. Meier/);
-      assert.match(await h.page.locator(base + ' .caldate').innerText(), /Mittwoch, 18\.11\./);
+      assert.match(await title(h), /^KW 47/);
+      if (layout === 'wide') {
+        assert.deepEqual(await h.page.locator(TODAYCOL + ' .wev b').allInnerTexts(), ['Frühstück', 'Laufender Termin', 'Zahnarzt Leah']);
+        assert.match(await h.page.locator('.wkall').innerText(), /Müllabfuhr/);
+      } else assert.deepEqual((await rowsOf(h.page.locator('.agenda .cev'))).slice(1, 5), ['ganztägig Müllabfuhr', '08:00–09:00 Frühstück', '09:30–11:00 Laufender Termin', '15:00–16:00 Zahnarzt Leah']);
+      assert.ok(!(await h.page.locator('.calbody').innerText()).includes('Abgesagt'));
     });
     test('Termintitel mit HTML werden als Text angezeigt', async () => {
       const evil = vcal(ev(['UID:x', 'SUMMARY:<img src=x onerror=window.__pwned=1>', 'DTSTART' + BER + ':20261118T120000', 'DTEND' + BER + ':20261118T130000']));
       const h = await open({ layout, ics: [evil] });
-      assert.equal(await h.page.locator('#board img, #calpanel img').count(), 0);
+      assert.equal(await h.page.locator('.calbody img').count(), 0);
       assert.equal(await h.page.evaluate(() => !!window.__pwned), false);
-      assert.match(await h.page.locator(layout === 'wide' ? '#calpanel' : '.calcard').innerText(), /<img src=x/);
+      assert.match(await h.page.locator('.calbody').innerText(), /<img src=x/);
     });
-    test('Kalender aus: nichts davon sichtbar, kein Abruf', async () => {
+    test('Kalender aus: Start mit den Aufgaben, kein Menüpunkt, kein Abruf', async () => {
       const h = await open({ layout, cfg: null });
-      assert.equal(await h.page.locator('#calpanel').isVisible(), false);
-      assert.equal(await h.page.locator('.calcard').count(), 0);
-      assert.equal(await h.page.locator('#calbtn').isVisible(), false);
+      assert.equal(await h.page.locator('.calbody').count(), 0);
+      assert.equal(await h.page.locator('#navcal').isVisible(), false);
+      assert.ok((await h.page.locator('#gbody [data-d]').count()) > 0);
       assert.equal(h.calls.length, 0);
     });
     test('Abruf mit Zugangscode, Zeitraum um heute (−31 / +93 Tage)', async () => {
@@ -271,14 +270,13 @@ for (const layout of Object.keys(LAYOUTS)) {
 }
 
 for (const layout of Object.keys(LAYOUTS)) {
-  describe(`Kalenderfeld nur bei bestehender Verbindung [${layout}]`, () => {
-    const visible = (h) => layout === 'wide' ? h.page.locator('#calpanel').isVisible() : h.page.locator('.calcard').count().then((n) => n > 0);
+  describe(`Kalender nur bei bestehender Verbindung [${layout}]`, () => {
+    const visible = (h) => h.page.locator('#navcal').isVisible();
     test('eingetragen, aber nie verbunden (kein Netz): nichts davon sichtbar', async () => {
       const h = await open({ layout, offline: true });
       assert.ok(await h.page.evaluate(() => window.__hp.cal.state.error), 'Fehler ist bekannt');
       assert.equal(await visible(h), false);
-      assert.equal(await h.page.locator('#calbtn').isVisible(), false);
-      assert.equal(await h.page.evaluate(() => /calon/.test(document.getElementById('app').className)), false);
+      assert.equal(await h.page.locator('.calbody').count(), 0);
     });
     test('Worker meldet Fehler (Zugangscode falsch) ohne vorherige Verbindung: verborgen', async () => {
       const h = await open({ layout, mode: 'error', status: 401, error: 'Zugangscode falsch' });
@@ -296,7 +294,7 @@ for (const layout of Object.keys(LAYOUTS)) {
       h.state.mode = 'ok';
       await h.page.evaluate(() => new Promise((r) => window.__hp.cal.refresh(r)));
       assert.equal(await visible(h), true);
-      assert.equal(await h.page.locator(layout === 'wide' ? '#calpanel .cev' : '.calcard .cev').count(), 4);
+      assert.ok((await shownEvents(h)) > 0);
     });
     test('mit gespeichertem Stand sichtbar, auch wenn das Netz fehlt', async () => {
       const h = await open({ layout, cache: true, offline: true });
@@ -305,31 +303,9 @@ for (const layout of Object.keys(LAYOUTS)) {
   });
 }
 
-describe('Platz je nach Bildschirmbreite', () => {
-  test('breit: Liste steht rechts neben dem Raster, Raster bleibt nutzbar', async () => {
-    const h = await open({ layout: 'wide' });
-    const p = await h.page.locator('#calpanel').boundingBox(), b = await h.page.locator('#board').boundingBox();
-    assert.ok(p.x >= b.x + b.width - 2, 'Liste rechts vom Raster');
-    assert.ok(b.width > 600);
-    assert.equal(await h.page.locator('#calbtn').isVisible(), false);
-  });
-  test('mittel (800 px): Kalender bleibt sichtbar, Raster zeigt nur heute', async () => {
-    const h = await open({ viewport: { width: 800, height: 600 } });
-    assert.equal(await h.page.locator('#calpanel').isVisible(), true);
-    assert.equal(await h.page.locator('.dh').count(), 2);
-    await openMax(h);
-    assert.match(await title(h), /November 2026/);
-  });
-  test('schmal: Karte oben im Scrollbereich, kein Seitenpanel', async () => {
-    const h = await open({ layout: 'mobile' });
-    assert.equal(await h.page.locator('#calpanel').isVisible(), false);
-    assert.equal(await h.page.locator('#gbody > :first-child.calcard').count(), 1);
-  });
-});
-
 for (const layout of Object.keys(LAYOUTS)) {
   describe(`Großer Kalender [${layout}]`, () => {
-    test('Vergrößern öffnet die Monatsansicht mit Titel, 6 Wochen und markiertem heute', async () => {
+    test('Umschalten zeigt den Monat mit Titel, 6 Wochen und markiertem heute', async () => {
       const h = await open({ layout });
       await openMax(h);
       assert.equal(await title(h), 'November 2026');
@@ -402,15 +378,15 @@ for (const layout of Object.keys(LAYOUTS)) {
       await h.page.locator('.calnext').click(); await h.page.locator('.calnext').click();
       assert.equal(await title(h), 'KW 49 · 30. Nov – 6. Dez 2026');
     });
-    test('Ansicht merken: nach Schließen und erneutem Öffnen bleibt Woche', async () => {
+    test('Ansicht merken: Monat bleibt nach Menüwechsel und Neustart', async () => {
       const h = await open({ layout });
       await openMax(h);
-      await h.page.locator('.segweek').click();
-      await h.page.locator('.calclose').click();
-      assert.equal(await h.page.locator('.dialog.cal').count(), 0);
-      await openMax(h);
-      assert.match(await title(h), /^KW 47/);
-      assert.equal(await h.page.locator('.segweek.on').count(), 1);
+      await h.page.click('#navtasks');
+      assert.equal(await h.page.locator('.calbody').count(), 0);
+      await h.page.click('#navcal');
+      assert.equal(await title(h), 'November 2026');
+      await h.page.waitForTimeout(600); await h.page.reload();
+      await h.page.waitForSelector('.cgrid');
     });
   });
 }
@@ -480,9 +456,8 @@ describe('Verbindung, Zwischenspeicher, Fehler', () => {
     const h = await open({ layout: 'wide' });
     h.state.mode = 'offline';
     await h.page.evaluate(() => new Promise((r) => window.__hp.cal.refresh(r)));
-    const panel = h.page.locator('#calpanel');
-    assert.match(await panel.locator('.calfoot').innerText(), /^Offline – Stand \d\d:\d\d/);
-    assert.deepEqual((await rowsOf(panel.locator('.cev'))).length, 4, 'Termine bleiben sichtbar');
+    assert.match(await h.page.locator('.calbody .calfoot').innerText(), /^Offline – Stand \d\d:\d\d/);
+    assert.equal(await h.page.locator(TODAYCOL + ' .wev').count(), 3, 'Termine bleiben sichtbar');
   });
   test('Nach dem Abruf wird ein Zwischenspeicher angelegt', async () => {
     const h = await open({ layout: 'wide' });
@@ -492,22 +467,22 @@ describe('Verbindung, Zwischenspeicher, Fehler', () => {
   });
   test('Start ohne Netz: Termine kommen aus dem Zwischenspeicher, mit Hinweis "Offline"', async () => {
     const h = await open({ layout: 'wide', cache: true, offline: true });
-    await h.page.waitForSelector('#calpanel .cev');
-    assert.equal(await h.page.locator('#calpanel .cev').count(), 4);
-    assert.match(await h.page.locator('#calpanel .calfoot').innerText(), /^Offline – Stand \d\d:\d\d/);
+    await h.page.waitForSelector('.wev');
+    assert.equal(await h.page.locator(TODAYCOL + ' .wev').count(), 3);
+    assert.match(await h.page.locator('.calbody .calfoot').innerText(), /^Offline – Stand \d\d:\d\d/);
   });
   test('Zwischenspeicher einer anderen Adresse wird nicht verwendet: Kalenderfeld bleibt verborgen', async () => {
     const h = await open({ layout: 'wide', cache: true, offline: true, cfg: { mode: 'worker', url: 'https://cal.test/anders', token: 'x', view: 'month' } });
-    assert.equal(await h.page.locator('#calpanel').isVisible(), false);
-    assert.equal(await h.page.locator('#calpanel .cev').count(), 0);
+    assert.equal(await h.page.locator('#navcal').isVisible(), false);
+    assert.equal(await shownEvents(h), 0);
   });
   test('Fehlermeldung des Workers wird angezeigt (Zugangscode falsch), Termine bleiben', async () => {
     const h = await open({ layout: 'wide' });
     h.state.mode = 'error'; h.state.status = 401; h.state.error = 'Zugangscode falsch';
     await h.page.evaluate(() => new Promise((r) => window.__hp.cal.refresh(r)));
     assert.equal(await h.page.evaluate(() => window.__hp.cal.state.error), 'Zugangscode falsch');
-    assert.match(await h.page.locator('#calpanel .calfoot').getAttribute('title'), /Zugangscode falsch/);
-    assert.equal(await h.page.locator('#calpanel .cev').count(), 4);
+    assert.match(await h.page.locator('.calbody .calfoot').innerText(), /Zugangscode falsch/);
+    assert.equal(await h.page.locator(TODAYCOL + ' .wev').count(), 3);
   });
   test('Zugangsdaten stehen nicht im Backup der Aufgabendaten', async () => {
     const h = await open({ layout: 'wide' });
@@ -525,7 +500,7 @@ describe('Verbindung, Zwischenspeicher, Fehler', () => {
     const h = await open({ layout: 'wide', cfg: { mode: 'ics', url: 'https://cal.test/familie.ics', token: '', view: 'month' }, wait: false });
     await h.ctx.route('https://cal.test/familie.ics', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/calendar', 'access-control-allow-origin': '*' }, body: FIXTURE }));
     await h.page.evaluate(() => new Promise((r) => window.__hp.cal.refresh(r)));
-    assert.equal(await h.page.locator('#calpanel .cev').count(), 4);
+    assert.equal(await h.page.locator(TODAYCOL + ' .wev').count(), 3);
   });
 });
 
@@ -574,8 +549,7 @@ describe('Einstellungen', () => {
     await h.page.waitForTimeout(200);
     assert.match(await h.page.locator('.calmsg').innerText(), /Verbunden: \d+ Termine/);
     await h.page.getByRole('button', { name: 'Fertig' }).click();
-    assert.match(await h.page.locator('#calpanel').innerText(), /Zahnarzt Leah/);
-    assert.match(await h.page.locator('#calpanel .calfoot').innerText(), /Demo/);
+    assert.match(await h.page.locator('.calbody').innerText(), /Zahnarzt Leah/);
   });
   test('Worker eintragen: verbindet mit Zugangscode und zeigt die Termine', async () => {
     const h = await open({ layout: 'wide', cfg: null });
@@ -589,7 +563,7 @@ describe('Einstellungen', () => {
     assert.equal(h.calls[h.calls.length - 1].auth, 'Bearer geheim');
     assert.equal(new URL(h.calls[h.calls.length - 1].url).pathname, '/events', 'doppelter Schrägstrich wird entfernt');
     await h.page.getByRole('button', { name: 'Fertig' }).click();
-    assert.equal(await h.page.locator('#calpanel .cev').count(), 4);
+    assert.equal(await h.page.locator(TODAYCOL + ' .wev').count(), 3);
     const saved = await h.page.evaluate((k) => JSON.parse(localStorage.getItem(k)), CAL_KEY);
     assert.deepEqual([saved.mode, saved.url, saved.token], ['worker', 'https://cal.test', 'geheim'], 'Adresse wird bereinigt gespeichert');
   });
@@ -606,12 +580,12 @@ describe('Einstellungen', () => {
   });
   test('Ausschalten entfernt Liste und Zwischenspeicher', async () => {
     const h = await open({ layout: 'wide' });
-    assert.equal(await h.page.locator('#calpanel').isVisible(), true);
+    assert.equal(await h.page.locator('#navcal').isVisible(), true);
     await h.page.locator('#gear').click(); await pin(h.page);
     await h.page.locator('.calmode', { hasText: 'Aus' }).click();
     await h.page.locator('.calsave').click();
     await h.page.getByRole('button', { name: 'Fertig' }).click();
-    assert.equal(await h.page.locator('#calpanel').isVisible(), false);
+    assert.equal(await h.page.locator('#navcal').isVisible(), false);
     assert.equal(await h.page.evaluate(() => localStorage.getItem('haushaltsplaner.calcache')), null);
   });
 });
@@ -626,7 +600,7 @@ describe('Altes iPad (iOS 10.3, nachgestellt)', () => {
   test('Zeitzonen stimmen ohne formatToParts, auch wenn das Gerät in einer anderen Zone steht', async () => {
     const h = await open({ viewport: IPAD, init: noParts });
     assert.equal(await h.page.evaluate(() => typeof new Intl.DateTimeFormat('en-US').formatToParts), 'undefined');
-    assert.equal(await h.page.locator('#calpanel .cev').count(), 4);
+    assert.equal(await h.page.locator(TODAYCOL + ' .wev').count(), 3);
     const r = await h.page.evaluate(() => [
       window.__hp.cal.zonedToUtc(2026, 11, 18, 15, 0, 0, 'America/New_York'),
       window.__hp.cal.zonedToUtc(2026, 7, 1, 0, 0, 0, 'Europe/Berlin')]);
@@ -634,88 +608,31 @@ describe('Altes iPad (iOS 10.3, nachgestellt)', () => {
   });
   test('fehlende Emojis werden ersetzt, gespeichert bleibt das Original', async () => {
     const h = await open({ viewport: IPAD, init: () => { CanvasRenderingContext2D.prototype.fillText = function () {}; } });
+    await h.page.click('#navtasks');
     assert.equal(await h.page.locator('[data-task="t1"] .ticon').first().innerText(), '🛏️');
     assert.equal(await h.page.evaluate(() => window.__hp.getData().tasks[0].icon), '🧹');
   });
   test('aktuelle Geräte zeigen die Original-Symbole', async () => {
     const h = await open({ viewport: IPAD });
+    await h.page.click('#navtasks');
     assert.equal(await h.page.locator('[data-task="t1"] .ticon').first().innerText(), '🧹');
   });
-  test('ohne Flex auf Schaltflächen: Kreise mittig, Zeit und Titel nebeneinander', async () => {
+  test('ohne Flex auf Schaltflächen: Kreise bleiben mittig', async () => {
     const h = await open({ viewport: IPAD });
+    await h.page.click('#navtasks');
     await h.page.addStyleTag({ content: 'button{display:block !important}' });
     const r = await h.page.evaluate(() => {
       const mid = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
       const off = [...document.querySelectorAll('.c .box')].map((b) => { const a = mid(b), c = mid(b.parentNode); return Math.max(Math.abs(a[0] - c[0]), Math.abs(a[1] - c[1])); });
-      const rows = [...document.querySelectorAll('#calpanel .cev')].map((e) => { const t = e.querySelector('.ct').getBoundingClientRect(), x = e.querySelector('.cx').getBoundingClientRect(); return x.left >= t.right && Math.abs(x.top - t.top) < 6; });
-      return { n: off.length, max: Math.max(...off), rows };
+      return { n: off.length, max: Math.max(...off) };
     });
     assert.ok(r.n > 0 && r.max <= 3, 'Abweichung ' + r.max + ' px');
-    assert.deepEqual(r.rows, [true, true, true, true]);
   });
   test('ohne Flex auf Schaltflächen: Tagesleiste im schmalen Layout bleibt dreizeilig', async () => {
     const h = await open({ layout: 'mobile' });
+    await h.page.click('#navtasks');
     await h.page.addStyleTag({ content: 'button{display:block !important}' });
     const ok = await h.page.evaluate(() => [...document.querySelectorAll('.dchip')].every((c) => { const t = [...c.children].map((x) => x.getBoundingClientRect().top); return t[0] < t[1] && t[1] < t[2]; }));
     assert.equal(ok, true);
-  });
-});
-
-describe('Tagesansicht, wenn die Woche nicht neben den Kalender passt', () => {
-  const IPAD = { width: 1024, height: 748 };
-  const heads = (h) => h.page.locator('.dh').allInnerTexts().then((a) => a.map((x) => x.replace(/\s+/g, ' ').trim()));
-  test('iPad quer: zwei Kinder zeigen die Woche, drei und vier nur heute, der Kalender bleibt', async () => {
-    for (const [n, want] of [[2, 14], [3, 3], [4, 4]]) {
-      if (current) { await current.ctx.close(); current = null; }
-      const h = await open({ viewport: IPAD, profiles: n });
-      assert.equal(await h.page.locator('#calpanel .cev').count(), 4, n + ' Kinder: Kalender sichtbar');
-      const t = await heads(h);
-      assert.equal(t.length, want, n + ' Kinder');
-      if (n > 2) assert.ok(t.every((x) => x === 'Mi 18.11.'), t.join());
-      const fit = await h.page.evaluate(() => document.querySelector('#board').getBoundingClientRect().right <= document.querySelector('#calpanel').getBoundingClientRect().left && [...document.querySelectorAll('.c')].every((c) => c.getBoundingClientRect().width >= 44));
-      assert.ok(fit, n + ' Kinder: nichts überlappt, Felder mindestens 44 px');
-    }
-  });
-  test('iPad hoch: auch dort Kalender plus Tagesansicht', async () => {
-    const h = await open({ viewport: { width: 768, height: 1004 }, profiles: 3 });
-    assert.equal(await h.page.locator('#calpanel').isVisible(), true);
-    assert.deepEqual(await heads(h), ['Mi 18.11.', 'Mi 18.11.', 'Mi 18.11.']);
-  });
-  test('ohne Kalender bleibt die ganze Woche stehen', async () => {
-    const h = await open({ viewport: IPAD, profiles: 3, cfg: null });
-    assert.equal(await h.page.locator('.dh').count(), 21);
-  });
-  test('Pin lösen wechselt zurück zur Woche', async () => {
-    const h = await open({ viewport: IPAD, profiles: 3 });
-    await h.page.locator('.pinbtn').nth(2).click();
-    assert.equal(await h.page.locator('.dh').count(), 14);
-    assert.match(await h.page.locator('#weeklabel').innerText(), /KW 47/);
-  });
-  test('Pfeile wechseln tageweise, auch über die Woche hinaus, Heute springt zurück', async () => {
-    const h = await open({ viewport: IPAD, profiles: 3 });
-    assert.match(await h.page.locator('#weeklabel').innerText(), /Mittwoch\s+18\.11\.2026 · KW 47/);
-    assert.equal(await h.page.locator('#todayw').isDisabled(), true);
-    for (let i = 0; i < 3; i++) await h.page.locator('#prevw').click();
-    assert.match(await h.page.locator('#weeklabel').innerText(), /Sonntag\s+15\.11\.2026 · KW 46/);
-    await h.page.locator('#todayw').click();
-    assert.equal((await heads(h))[0], 'Mi 18.11.');
-  });
-  test('heute ohne PIN abhakbar, gestern nur mit PIN, morgen gesperrt', async () => {
-    const h = await open({ viewport: IPAD, profiles: 3 });
-    const done = () => h.page.evaluate(() => window.__hp.getData().completions.map((c) => c.date));
-    const cell = h.page.locator('#gbody [data-p="pa"]').first();
-    await cell.click(); assert.deepEqual(await done(), ['2026-11-18']);
-    await h.page.locator('#nextw').click(); await cell.click();
-    assert.deepEqual(await done(), ['2026-11-18']); assert.equal(await h.page.locator('.pad').count(), 0);
-    await h.page.locator('#prevw').click(); await h.page.locator('#prevw').click(); await cell.click();
-    assert.deepEqual(await done(), ['2026-11-18']); await pin(h.page);
-    assert.deepEqual(await done(), ['2026-11-18', '2026-11-17']);
-  });
-  test('um Mitternacht wechselt die Tagesansicht auf den neuen Tag', async () => {
-    const h = await open({ viewport: IPAD, profiles: 3 });
-    await h.page.locator('#prevw').click();
-    await h.page.clock.fastForward('14:00:05');
-    await h.page.waitForFunction(() => /19\.11\./.test(document.querySelector('.dh').textContent), null, { timeout: 5000 });
-    assert.equal(await h.page.locator('.dh.today').count(), 3);
   });
 });

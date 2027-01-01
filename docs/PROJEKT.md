@@ -7,7 +7,7 @@ Ein Familien-Dashboard für ein Wandtablet. Es zeigt den Familienkalender. Kinde
 ihr Sparschwein. Eltern verwalten alles per PIN.
 
 ## Aktueller Stand
-- **Live:** Version 1.14 auf `main`, https://marcohallister.github.io/FamilyDashboard/
+- **Live:** Version 2.0 auf `main`, neues Design, https://marcohallister.github.io/FamilyDashboard/
 - **Geräte:** iPad 4 (iOS 10.3.3) mit Geführtem Zugriff, Fire HD 8 mit Fully Kiosk, iPhone
 - **Kalender:** Der Worker (`worker/worker.mjs`) ist bei Cloudflare angelegt und erreicht iCloud, hat aber zuletzt keinen
   Kalender erkannt. Nächster Schritt: aktuelle Fassung einspielen und die Diagnosemeldung auswerten.
@@ -15,17 +15,17 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 ## Woran gerade gearbeitet wird
 | Aufgabe | Branch | Dateien | Seit |
 |---|---|---|---|
-| Neues Design als getrennte Vorschau | `apt/zen-faraday-w9l6k1` | `design/index.html`, `tests/design.test.js` | 01.01.2027 |
+| derzeit nichts | | | |
 
-**Stand der Vorschau (Entwurf 5):** zum Ausprobieren unter https://marcohallister.github.io/FamilyDashboard/design/, wartet auf Rückmeldung vom iPad 4.
+## So ist die App aufgebaut (ab 2.0)
 - Start mit der Kalenderwoche, umschaltbar auf Monat. Ohne verbundenen Kalender startet die App mit den Aufgaben.
 - Menü: Kalender, Aufgaben, Sparen (mit Auszahlung), Optionen. Auf dem Handy unten.
 - Aufgaben: Wochenraster. Werden die Felder schmaler als 36 px, zeigt dasselbe Raster nur einen Tag. Symbol antippen zeigt Details.
-- Handy: Tagesleiste und ein Kreis je Aufgabe, direkt antippen hakt ab.
-- Personenleiste mit erledigten und fälligen Aufgaben. Antippen zeigt nur diese Person. Pins entfallen.
+- Handy: Tagesleiste und ein Kreis je Aufgabe, direkt antippen hakt ab. Details unter „Aufgaben verwalten“.
+- Personenleiste mit erledigten und fälligen Aufgaben. Antippen zeigt nur diese Person. Pins gibt es nicht mehr.
 - Steht der Name eines Kindes im Termintitel, bekommt der Termin dessen Farbe, sonst neutral grau.
 - Profilfotos unter Optionen, verkleinert und nur lokal gespeichert, in Backups enthalten.
-- Eigener Speicher `haushaltsplaner.design.*`, beim ersten Start eine Kopie der echten Daten.
+- Tests: `app` (Regeln, PIN, Sparen), `calendar` (Termine), `views` (Ansichten, Fotos), `worker`.
 
 ## Entscheidungen
 | Datum | Entscheidung |
@@ -40,16 +40,19 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 | 01.01.2027 | Passt die Woche nicht neben den Kalender, zeigt das Raster nur den aktuellen Tag |
 | 01.01.2027 | Neues Design: **Der Kalender ist die Hauptansicht.** Ruhig, viel Weiß, Menü links, Personenleiste oben, Termine als Pastellblöcke. Nicht bunt, nicht überladen |
 | 01.01.2027 | Neues Design: keine eigene Tagesansicht für Aufgaben, sie war zu unruhig. Die Woche bleibt und reduziert sich nur bei zu vielen Profilen auf einen Tag |
+| 01.01.2027 | Neues Design freigegeben und als Version 2.0 übernommen, der Vorschau-Ordner ist entfernt |
 | 01.01.2027 | Profilfotos gewünscht. Kein Wetter, Essensplan vorerst nicht |
 
 ## Plan
-1. Design-Vorschau abstimmen (eigener Ordner, eigener Datenspeicher, die Live-App bleibt unverändert)
-2. Nach Freigabe in `index.html` übernehmen und `design/` entfernen
-3. iCloud-Kalender fertig verbinden
+1. Version 2.0 auf dem echten iPad 4 prüfen
+2. iCloud-Kalender fertig verbinden (aktuellen Worker einspielen, Diagnose auswerten)
+3. Zweiten Kalender ergänzen: beruflicher Microsoft-365-Kalender als persönlicher Kalender
 
-## Offen zum neuen Design
-- Bei der Übernahme in `index.html` die Speicherschlüssel wieder auf `haushaltsplaner.*` stellen und die Tests anpassen
-- Auf dem echten iPad 4 prüfen
+## Zum beruflichen Kalender (gewünscht, noch nicht gebaut)
+- Weg: in Outlook als ICS-Link veröffentlichen, der Worker ruft ihn zusätzlich zu iCloud ab. Der Link gehört nur als Secret in den Worker.
+- Der Worker kann bisher entweder iCloud oder eine ICS-Adresse, noch nicht beides zusammen.
+- Outlook nutzt Windows-Zeitzonennamen („W. Europe Standard Time“). Die App kennt sie nicht und nimmt die Gerätezeit, dafür braucht es eine Zuordnung.
+- Zu klären: Erlaubt die Firma das Veröffentlichen? Voller Titel oder nur „Beschäftigt“? Welche Person und Farbe?
 
 ## Offene Ideen, noch nicht beschlossen
 - Abgleich zwischen Geräten und Zugriff von unterwegs. Denkbar über den vorhandenen Worker mit Datenbank.
@@ -58,6 +61,7 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 ## Verlauf
 | Version | Inhalt |
 |---|---|
+| 2.0 | Neues Design: Kalender als Hauptansicht, Menü, Personenleiste, Profilfotos |
 | 1.14 | Tagesansicht, wenn die Woche nicht neben den Kalender passt |
 | 1.13 | Kalender auch bei drei angepinnten Profilen sichtbar |
 | 1.12 | Sparschweine auf dem iPad sichtbar, Tablet-Betrieb stabilisiert |

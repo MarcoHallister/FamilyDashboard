@@ -1,13 +1,13 @@
 'use strict';
-/* Tests für die Design-Vorschau (design/index.html): getrennte Daten, Ansichten, Fotos, Terminfarben. */
+/* Tests für Ansichten, Menü, Personenleiste, Profilfotos und Terminfarben. */
 const { test, describe, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
-const url = pathToFileURL(path.join(__dirname, '..', 'design', 'index.html')).href;
-const REAL = 'haushaltsplaner.v2', MINE = 'haushaltsplaner.design.v2', TODAY = '2026-11-18';
+const url = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const REAL = 'haushaltsplaner.v2', TODAY = '2026-11-18';
 const SIZES = { ipadQuer: [1024, 748], ipadHoch: [768, 1004], fire: [962, 601], handy: [390, 780] };
 let browser, ctx, errors;
 before(async () => { browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}); });
@@ -27,6 +27,7 @@ async function open(size, { kids = 3, tasks = 12, cal = true, view = 'tasks' } =
   const [width, height] = SIZES[size];
   ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'Europe/Berlin', locale: 'de-DE' });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
   errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.install({ time: new Date(TODAY + 'T10:00:00+01:00') });
   await page.addInitScript(([k, v, c]) => {
@@ -45,13 +46,11 @@ const TASK = '#gbody [data-d]';
 const field = (page, kid, day) => page.locator(`#gbody [data-t="t0"][data-p="p${kid}"][data-d="${day || TODAY}"]`);
 const pin = async (page) => { for (const c of ['1', '2', '3', '4', 'OK']) await page.locator('.pad button', { hasText: new RegExp('^' + c + '$') }).click(); };
 
-describe('Getrennte Daten', () => {
-  test('startet mit einer Kopie, echte Daten bleiben beim Abhaken unverändert', async () => {
-    const page = await open('ipadQuer');
-    const before = await page.evaluate((k) => localStorage.getItem(k), REAL);
-    await field(page, 0).click();
-    assert.equal(await page.evaluate((k) => localStorage.getItem(k), REAL), before);
-    assert.equal(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).completions.length, MINE), 1);
+describe('Übernahme alter Stände', () => {
+  test('Daten und Haken aus Version 1.x bleiben erhalten, der Kalender beginnt einmalig mit der Woche', async () => {
+    const page = await open('ipadQuer', { view: 'cal' });       /* gespeichert ist noch die alte Monatswahl */
+    assert.match(await page.locator('.caltitle2').innerText(), /^KW 47/);
+    assert.equal(await page.evaluate(() => window.__hp.getData().tasks.length), 12);
   });
 });
 describe('Kalender als Hauptansicht', () => {
@@ -191,7 +190,7 @@ describe('Profilfotos', () => {
     await page.locator('.photobtn').first().click();
     await page.locator('.photofile').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
     await page.waitForSelector('.photoview .photo');
-    const photo = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).profiles[0].photo, MINE);
+    const photo = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).profiles[0].photo, REAL);
     const a = await photo();
     assert.ok(a.startsWith('data:image/jpeg;base64,') && a.length < 80000);
     assert.equal(await page.evaluate(() => window.__hp.normalize(JSON.parse(JSON.stringify(window.__hp.getData()))).profiles[0].photo.length), a.length, 'Backup behält das Foto');

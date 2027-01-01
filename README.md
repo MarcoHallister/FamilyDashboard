@@ -29,10 +29,11 @@ Zielgerät: Amazon Fire HD 8 im Querformat mit Fully Kiosk Browser.
   Wischen nach links/rechts wechselt den Tag. „Alle Aufgaben“ öffnet die Aufgabenliste (auch für Aufgaben, die am gewählten Tag nicht fällig sind).
   Dialoge erscheinen als Bottom-Sheet.
 
-## Kalender und Tagesansicht
+## Aufbau ab Version 2.0
 
-Ist ein Kalender verbunden, bleibt er ab 700 px Breite immer rechts sichtbar. Passt die ganze Woche nicht mehr daneben
-(weniger als 44 px je Feld), zeigt das Raster nur einen Tag, normalerweise heute. Die Pfeile wechseln dann tageweise.
+Startansicht ist die Kalenderwoche, links liegt das Menü (Kalender, Aufgaben, Sparen, Optionen), oben die Personenleiste.
+Die Aufgaben stehen als Wochenraster. Passt die Woche bei vielen Profilen nicht in die Breite, zeigt das Raster nur einen Tag.
+Ältere Beschreibungen in diesem Dokument können davon abweichen, maßgeblich ist `docs/PROJEKT.md`.
 
 ## Ältere iPads
 

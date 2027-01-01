@@ -64,6 +64,7 @@ after(async () => { await browser.close(); });
 async function open(layout, data) {
   const ctx = await browser.newContext({ ...LAYOUTS[layout], timezoneId: 'Europe/Berlin', locale: 'de-DE' });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.install({ time: new Date(NOW) });
@@ -117,7 +118,16 @@ async function reload(h) {
 }
 const isActive = async (loc) => (await loc.count()) > 0 && !(await loc.first().isDisabled());
 const isDoneCell = (loc) => loc.evaluate((el) => (el.closest('.c, .mrow') || el).classList.contains('done'));
-const openMask = async (h, taskId) => { await h.page.locator(`[data-task="${taskId}"]`).first().click(); await h.page.waitForSelector('.dialog'); };
+/* Details: im Raster über das Symbol, auf dem Handy über „Aufgaben verwalten“ */
+const openMask = async (h, taskId) => {
+  if (h.layout === 'mobile') {
+    const title = await h.page.evaluate((id) => window.__hp.getData().tasks.find((t) => t.id === id).title, taskId);
+    await h.page.click('.manage'); await h.page.locator('.listbtn', { hasText: title }).click();
+  } else await h.page.locator(`[data-task="${taskId}"]`).first().click();
+  await h.page.waitForSelector('.dialog');
+};
+const newTask = async (h) => { if (h.layout === 'mobile') await h.page.click('.manage'); await h.page.getByRole('button', { name: '+ Neue Aufgabe' }).click(); };
+const openPayout = async (h) => { await h.page.click('#banks'); await h.page.locator('.bank-card .pf button').first().click(); };
 
 /* ============================================================ Logik (ohne UI) */
 describe('Zeitplan-Logik (3.1)', () => {
@@ -271,13 +281,13 @@ for (const layout of Object.keys(LAYOUTS)) {
       assert.ok(await padVisible(h), 'nach dem Neuladen muss wieder gesperrt sein');
     });
 
-    test('gesperrte Vortage zeigen ein Schloss, entsperrt nicht', async () => {
+    test('gesperrte Vortage sind abgeblendet, entsperrt nicht', async () => {
       const h = await start(layout);
       await cell(h, 't1', 'pa', PAST);
-      assert.ok((await h.page.locator('#board .lock').count()) > 0, 'Schloss-Markierung für Vortage erwartet');
+      assert.ok((await h.page.locator('#board .lock').count()) > 0, 'Vortage müssen als gesperrt erkennbar sein');
       await unlockViaPastCell(h);
       await cell(h, 't1', 'pa', PAST);
-      assert.equal(await h.page.locator('#board .lock').count(), 0, 'entsperrt: keine Schlösser');
+      assert.equal(await h.page.locator('#board .lock').count(), 0, 'entsperrt: nicht mehr abgeblendet');
     });
 
     test('5 Fehlversuche sperren die PIN-Eingabe kurz', async () => {
@@ -345,7 +355,7 @@ for (const layout of Object.keys(LAYOUTS)) {
       assert.equal(await h.page.locator('.coin.drop').count(), 0);
       assert.equal(await h.page.evaluate(() => document.getAnimations().filter((a) => /wobble|drop/.test(a.animationName || '')).length), 0, 'keine laufende Sparschwein-Animation');
     });
-    test('Profil-Tab und Pinnen starten keine Sparschwein-Animation', async () => {
+    test('Wechsel von Person und Menü starten keine Sparschwein-Animation', async () => {
       const h = await start(layout);
       await (await cell(h, 't1', 'pa', TODAY)).click();
       await (await cell(h, 't1', 'pb', TODAY)).click();
@@ -356,10 +366,10 @@ for (const layout of Object.keys(LAYOUTS)) {
         assert.equal(await h.page.evaluate(() => document.getAnimations().filter((a) => /wobble|drop/.test(a.animationName || '')).length), 0, what + ': laufende Animation');
         assert.equal((await h.page.locator('.amount').first().innerText()).trim(), '0,50 €', what + ': Betrag zählt noch hoch');
       };
-      await h.page.locator('.pinbtn').nth(1).click(); await still('Ben entpinnen');
-      await h.page.locator('.pinbtn').nth(0).click(); await still('Anna entpinnen');
-      await h.page.locator('.tab-main').nth(1).click(); await still('Tab Ben');
-      await h.page.locator('.tab-main').nth(0).click(); await still('Tab Anna');
+      await h.page.locator('.person').nth(1).click(); await still('nur Ben');
+      await h.page.locator('.person').nth(0).click(); await still('nur Anna');
+      await h.page.locator('.person').nth(0).click(); await still('wieder alle');
+      await h.page.click('#navtasks'); await still('Menü Aufgaben');
     });
     test('Betrag springt beim Tageswechsel sofort auf den Endstand', async () => {
       const h = await start(layout);
@@ -383,18 +393,20 @@ for (const layout of Object.keys(LAYOUTS)) {
       const h = await start(layout);
       const text = await h.page.locator('#board').innerText();
       for (const name of ['Zimmer aufräumen', 'Müll rausbringen', 'Nur Ben']) assert.ok(!text.includes(name), name + ' darf nicht als Text erscheinen');
-      assert.equal(await h.page.locator('[data-task="t1"] .ticon.emo').first().textContent(), '🧹');
+      assert.equal(await h.page.locator('#gbody .ticon.emo').first().textContent(), '🧹');
     });
     test('Aufgabe ohne Symbol zeigt die ersten zwei Buchstaben', async () => {
       const h = await start(layout);
-      assert.equal(await h.page.locator('[data-task="t3"] .ticon.ini').first().textContent(), 'NU');
+      assert.equal(await h.page.locator('#gbody .ticon.ini').first().textContent(), 'NU');
     });
-    test('gepinnte Profile werden gleichzeitig angezeigt, Entpinnen zeigt nur eines', async () => {
+    test('alle Profile stehen nebeneinander, Antippen zeigt nur eines und dann wieder alle', async () => {
       const h = await start(layout);
       const sel = layout === 'mobile' ? '.mcard' : '.ph';
       assert.equal(await h.page.locator(sel).count(), 2);
-      await h.page.locator('.pinbtn').nth(1).click();
+      await h.page.locator('.person').nth(1).click();
       assert.equal(await h.page.locator(sel).count(), 1);
+      await h.page.locator('.person').nth(1).click();
+      assert.equal(await h.page.locator(sel).count(), 2);
     });
     test('Woche Montag bis Sonntag, heute hervorgehoben, Wochennavigation', async () => {
       const h = await start(layout);
@@ -469,14 +481,14 @@ for (const layout of Object.keys(LAYOUTS)) {
     });
     test('Neue Aufgabe abbrechen', async () => {
       const h = await start(layout);
-      await h.page.getByRole('button', { name: '+ Neue Aufgabe' }).click(); await enterPin(h);
+      await newTask(h); await enterPin(h);
       await h.page.locator('.dlg-foot').getByRole('button', { name: 'Abbrechen' }).click();
       await settleTick(h);
       await assertRelocksAfter(h);
     });
     test('Auszahlung abbrechen', async () => {
       const h = await start(layout, seed({ completions: [done('pa', 't1', TODAY, 0.5)] }));
-      await h.page.locator('.pf button').first().click(); await enterPin(h);
+      await openPayout(h); await enterPin(h);
       await h.page.locator('.dlg-foot').getByRole('button', { name: 'Abbrechen' }).click();
       await settleTick(h);
       await assertRelocksAfter(h);
@@ -523,7 +535,7 @@ for (const layout of Object.keys(LAYOUTS)) {
     });
     test('Neue Aufgabe anlegen verlangt den PIN und prüft den Namen', async () => {
       const h = await start(layout);
-      await h.page.getByRole('button', { name: '+ Neue Aufgabe' }).click();
+      await newTask(h);
       assert.ok(await padVisible(h));
       await enterPin(h);
       await h.page.locator('.dlg-foot').getByRole('button', { name: 'Speichern' }).click();
@@ -544,7 +556,7 @@ for (const layout of Object.keys(LAYOUTS)) {
     });
     test('Auszahlen: PIN nötig, Betrag wird abgezogen und protokolliert', async () => {
       const h = await start(layout, seed({ completions: [done('pa', 't1', TODAY, 0.5), done('pa', 't2', TODAY, 0.3)] }));
-      await h.page.locator('.pf button').first().click();
+      await openPayout(h);
       assert.ok(await padVisible(h));
       await enterPin(h);
       await h.page.locator('.dialog input.inp').fill('0,30');
@@ -557,7 +569,7 @@ for (const layout of Object.keys(LAYOUTS)) {
     });
     test('Auszahlen: mehr als das Guthaben wird abgelehnt', async () => {
       const h = await start(layout, seed({ completions: [done('pa', 't1', TODAY, 0.5)] }));
-      await h.page.locator('.pf button').first().click();
+      await openPayout(h);
       await enterPin(h);
       await h.page.locator('.dialog input.inp').fill('9,99');
       await h.page.locator('.dlg-foot').getByRole('button', { name: 'Auszahlen' }).click();
