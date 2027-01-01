@@ -18,7 +18,7 @@ fester Qualitätsstandard: im Dauerbetrieb zuverlässig, gut lesbar, für Kinder
 ## Woran gerade gearbeitet wird
 | Aufgabe | Branch | Dateien | Seit |
 |---|---|---|---|
-| derzeit nichts | | | |
+| Überarbeitetes Design, Entwurf wartet auf Rückmeldung, App noch unverändert | `apt/zen-faraday-w9l6k1` | später `index.html` | 01.01.2027 |
 
 ## So ist die App aufgebaut (ab 2.0)
 - Start mit der Kalenderwoche, umschaltbar auf Monat. Ohne verbundenen Kalender startet die App mit den Aufgaben.
@@ -62,6 +62,14 @@ Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`)
 - 2.1 Verlässlichkeit und Lesbarkeit: aktuelle Uhrzeit bleibt im Bild, Rückkehr zur aktuellen Woche, Stand der Termine, Kontraste
 - 2.2 Bedienung durch Kinder: breitere Heute-Spalte, „Rückgängig“, Aufgabendetails, dichte und kurze Termine
 - ab 2.3: Nachtansicht, Sparziele, Auszahlung zurücknehmen, Optionen als Übersicht
+
+## Designentwurf vom 01.01.2027 (gewünscht: professioneller und ästhetischer, noch nicht freigegeben)
+- Farbe steht nur für Personen. Auswahl, Menü und aktuelle Uhrzeit sind dunkel statt blau
+- Terminblöcke in hellem Pastell mit dunkler Schrift im selben Farbton, ohne Streifen (weicht von `DESIGN.md` ab)
+- Einheitliche Liniensymbole statt Emojis, auch für Aufgaben
+- Personenleiste mit Fortschrittsring, in den Aufgaben zugleich Spaltenkopf
+- Heute-Spalte breiter, vergangene Tage nur als Haken oder Punkt, „Rückgängig“ nach dem Abhaken
+- Sparen als eigene Seite statt Fenster, Handy-Kalender beginnt bei heute
 
 ## Offene Entscheidungen des Eigentümers
 1. Person antippen: Kalender filtern statt zu den Aufgaben wechseln?
