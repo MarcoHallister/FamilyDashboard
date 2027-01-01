@@ -6,6 +6,9 @@ Gemeinsames Dokument für alle Beteiligten und KI-Werkzeuge. Regeln zur Zusammen
 Ein Familien-Dashboard für ein Wandtablet. Es zeigt den Familienkalender. Kinder haken Aufgaben ab und füllen damit
 ihr Sparschwein. Eltern verwalten alles per PIN.
 
+Es ist ein privates Familienprojekt und soll **nicht kommerziell** werden. Angestrebt sind ein hoher Reifegrad und ein
+fester Qualitätsstandard: im Dauerbetrieb zuverlässig, gut lesbar, für Kinder leicht bedienbar, jede Änderung getestet.
+
 ## Aktueller Stand
 - **Live:** Version 2.0 auf `main`, neues Design, https://marcohallister.github.io/FamilyDashboard/
 - **Geräte:** iPad 4 (iOS 10.3.3) mit Geführtem Zugriff, Fire HD 8 mit Fully Kiosk, iPhone
@@ -27,6 +30,10 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 - Profilfotos unter Optionen, verkleinert und nur lokal gespeichert, in Backups enthalten.
 - Tests: `app` (Regeln, PIN, Sparen), `calendar` (Termine), `views` (Ansichten, Fotos), `worker`.
 
+## Designkonzept
+[`DESIGN.md`](DESIGN.md) enthält den Vergleich mit anderen Wandkalendern, UX- und UI-Vorgaben, die Lücken von Version 2.0 und
+einen Fahrplan mit prüfbaren Kriterien. **Es ist ein Vorschlag.** Verbindlich wird ein Punkt erst, wenn er hier unter „Entscheidungen“ steht.
+
 ## Entscheidungen
 | Datum | Entscheidung |
 |---|---|
@@ -42,11 +49,29 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 | 01.01.2027 | Neues Design: keine eigene Tagesansicht für Aufgaben, sie war zu unruhig. Die Woche bleibt und reduziert sich nur bei zu vielen Profilen auf einen Tag |
 | 01.01.2027 | Neues Design freigegeben und als Version 2.0 übernommen, der Vorschau-Ordner ist entfernt |
 | 01.01.2027 | Profilfotos gewünscht. Kein Wetter, Essensplan vorerst nicht |
+| 01.01.2027 | Nicht kommerziell. Maßstab sind Reifegrad und Qualität, nicht der Wettbewerb |
+| 01.01.2027 | Ergebnisse, Entscheidungen und Absprachen werden immer im Repo dokumentiert, damit alle Werkzeuge denselben Stand haben |
+| 01.01.2027 | Beruflicher Microsoft-365-Kalender soll als persönlicher Kalender dazukommen |
 
 ## Plan
 1. Version 2.0 auf dem echten iPad 4 prüfen
 2. iCloud-Kalender fertig verbinden (aktuellen Worker einspielen, Diagnose auswerten)
 3. Zweiten Kalender ergänzen: beruflicher Microsoft-365-Kalender als persönlicher Kalender
+
+Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`):
+- 2.1 Verlässlichkeit und Lesbarkeit: aktuelle Uhrzeit bleibt im Bild, Rückkehr zur aktuellen Woche, Stand der Termine, Kontraste
+- 2.2 Bedienung durch Kinder: breitere Heute-Spalte, „Rückgängig“, Aufgabendetails, dichte und kurze Termine
+- ab 2.3: Nachtansicht, Sparziele, Auszahlung zurücknehmen, Optionen als Übersicht
+
+## Offene Entscheidungen des Eigentümers
+1. Person antippen: Kalender filtern statt zu den Aufgaben wechseln?
+2. Nach 5 Minuten Ruhe auch von den Aufgaben zum Kalender zurückkehren?
+3. Nachts eine dunkle Uhr mit dem ersten Termin von morgen?
+4. Sparziel je Kind, auf Wunsch mit Foto?
+5. Sparbeträge verbergen, bis man tippt?
+6. PIN-Zeit bei jeder Eingabe neu beginnen lassen?
+7. Hellere Terminflächen mit Farbstreifen, breite Heute-Spalte und Punkte für vergangene Tage?
+8. Alter der Kinder (ungefähr, ohne Namen) und Höhe des Tablets an der Wand?
 
 ## Wartet auf den Eigentümer (am Rechner)
 - [ ] **Worker bei Cloudflare aktualisieren:** Inhalt von `worker/worker.mjs` (main) unter „Edit code“ einfügen, **Deploy**.

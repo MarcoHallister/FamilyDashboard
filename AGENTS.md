@@ -18,6 +18,9 @@ nicht in den Chats. Absprachen, Plan und offene Punkte stehen in [`docs/PROJEKT.
 
 ## Zum Abschluss
 `docs/PROJEKT.md` im selben Commit aktualisieren: Stand, neue Entscheidungen, Plan, Verlauf.
+Entscheidungen und Absprachen aus dem Chat immer dort festhalten, auch wenn sich am Code nichts ändert.
+Vorschläge klar von Beschlüssen trennen: Beschlossen ist nur, was der Eigentümer bestätigt hat.
+Das Designkonzept steht in `docs/DESIGN.md`. Es ist ein Vorschlag, bis der jeweilige Punkt unter „Entscheidungen“ steht.
 
 ## Nie ins Repo
 Das Repo ist öffentlich. Keine Zugangscodes, Passwörter, Apple-IDs, Worker-Adressen, Fotos, Backups oder Namen der Familie.
