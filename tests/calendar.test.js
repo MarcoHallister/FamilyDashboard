@@ -35,8 +35,8 @@ const FIXTURE = vcal(
   ev(['UID:e7', 'SUMMARY:Urlaub Oma', 'DTSTART;VALUE=DATE:20261120', 'DTEND;VALUE=DATE:20261123']),
   ev(['UID:e8', 'SUMMARY:Abgesagt', 'STATUS:CANCELLED', 'DTSTART' + BER + ':20261118T120000', 'DTEND' + BER + ':20261118T130000'])
 );
-function seed() {
-  return {
+function seed(n) {
+  const d = {
     version: 2, savedAt: 1,
     settings: { pinHash: crypto.createHash('sha256').update(SALT + ':' + PIN).digest('hex'), pinSalt: SALT, currency: 'EUR', piggyFull: 20, selected: 'pa' },
     profiles: [{ id: 'pa', name: 'Anna', color: '#e4572e', avatar: '', pinned: true, payouts: [] }, { id: 'pb', name: 'Ben', color: '#2f6fde', avatar: '', pinned: true, payouts: [] }],
@@ -47,6 +47,11 @@ function seed() {
     ],
     completions: []
   };
+  for (let i = 2; i < (n || 2); i++) {
+    d.profiles.push({ id: 'q' + i, name: 'Kind ' + i, color: '#2e9b57', avatar: '', pinned: true, payouts: [] });
+    d.assignments.push({ id: 'aq' + i, taskId: 't1', profileId: 'q' + i, valueOverride: null, schedule: { type: 'weekdays', days: [1, 2, 3, 4, 5, 6, 7] } });
+  }
+  return d;
 }
 
 /* ------------------------------------------------------------ Helfer */
@@ -88,7 +93,7 @@ async function open(opts) {
     localStorage.setItem(k1, v1);
     if (v2) localStorage.setItem(k2, v2);
     if (v3) localStorage.setItem(k3, v3);
-  }, [KEY, JSON.stringify(seed()), CAL_KEY, cfg ? JSON.stringify(cfg) : '', 'haushaltsplaner.calcache', cache]);
+  }, [KEY, JSON.stringify(seed(opts.profiles)), CAL_KEY, cfg ? JSON.stringify(cfg) : '', 'haushaltsplaner.calcache', cache]);
   if (opts.init) await page.addInitScript(opts.init);
   await page.goto(APP_URL);
   await page.clock.resume();
@@ -308,11 +313,11 @@ describe('Platz je nach Bildschirmbreite', () => {
     assert.ok(b.width > 600);
     assert.equal(await h.page.locator('#calbtn').isVisible(), false);
   });
-  test('mittel (800 px): keine Liste, dafür Kalender-Knopf in der Kopfzeile', async () => {
+  test('mittel (800 px): Kalender bleibt sichtbar, Raster zeigt nur heute', async () => {
     const h = await open({ viewport: { width: 800, height: 600 } });
-    assert.equal(await h.page.locator('#calpanel').isVisible(), false);
-    await h.page.locator('#calbtn').click();
-    await h.page.waitForSelector('.dialog.cal');
+    assert.equal(await h.page.locator('#calpanel').isVisible(), true);
+    assert.equal(await h.page.locator('.dh').count(), 2);
+    await openMax(h);
     assert.match(await title(h), /November 2026/);
   });
   test('schmal: Karte oben im Scrollbereich, kein Seitenpanel', async () => {
@@ -653,5 +658,64 @@ describe('Altes iPad (iOS 10.3, nachgestellt)', () => {
     await h.page.addStyleTag({ content: 'button{display:block !important}' });
     const ok = await h.page.evaluate(() => [...document.querySelectorAll('.dchip')].every((c) => { const t = [...c.children].map((x) => x.getBoundingClientRect().top); return t[0] < t[1] && t[1] < t[2]; }));
     assert.equal(ok, true);
+  });
+});
+
+describe('Tagesansicht, wenn die Woche nicht neben den Kalender passt', () => {
+  const IPAD = { width: 1024, height: 748 };
+  const heads = (h) => h.page.locator('.dh').allInnerTexts().then((a) => a.map((x) => x.replace(/\s+/g, ' ').trim()));
+  test('iPad quer: zwei Kinder zeigen die Woche, drei und vier nur heute, der Kalender bleibt', async () => {
+    for (const [n, want] of [[2, 14], [3, 3], [4, 4]]) {
+      if (current) { await current.ctx.close(); current = null; }
+      const h = await open({ viewport: IPAD, profiles: n });
+      assert.equal(await h.page.locator('#calpanel .cev').count(), 4, n + ' Kinder: Kalender sichtbar');
+      const t = await heads(h);
+      assert.equal(t.length, want, n + ' Kinder');
+      if (n > 2) assert.ok(t.every((x) => x === 'Mi 18.11.'), t.join());
+      const fit = await h.page.evaluate(() => document.querySelector('#board').getBoundingClientRect().right <= document.querySelector('#calpanel').getBoundingClientRect().left && [...document.querySelectorAll('.c')].every((c) => c.getBoundingClientRect().width >= 44));
+      assert.ok(fit, n + ' Kinder: nichts überlappt, Felder mindestens 44 px');
+    }
+  });
+  test('iPad hoch: auch dort Kalender plus Tagesansicht', async () => {
+    const h = await open({ viewport: { width: 768, height: 1004 }, profiles: 3 });
+    assert.equal(await h.page.locator('#calpanel').isVisible(), true);
+    assert.deepEqual(await heads(h), ['Mi 18.11.', 'Mi 18.11.', 'Mi 18.11.']);
+  });
+  test('ohne Kalender bleibt die ganze Woche stehen', async () => {
+    const h = await open({ viewport: IPAD, profiles: 3, cfg: null });
+    assert.equal(await h.page.locator('.dh').count(), 21);
+  });
+  test('Pin lösen wechselt zurück zur Woche', async () => {
+    const h = await open({ viewport: IPAD, profiles: 3 });
+    await h.page.locator('.pinbtn').nth(2).click();
+    assert.equal(await h.page.locator('.dh').count(), 14);
+    assert.match(await h.page.locator('#weeklabel').innerText(), /KW 47/);
+  });
+  test('Pfeile wechseln tageweise, auch über die Woche hinaus, Heute springt zurück', async () => {
+    const h = await open({ viewport: IPAD, profiles: 3 });
+    assert.match(await h.page.locator('#weeklabel').innerText(), /Mittwoch\s+18\.11\.2026 · KW 47/);
+    assert.equal(await h.page.locator('#todayw').isDisabled(), true);
+    for (let i = 0; i < 3; i++) await h.page.locator('#prevw').click();
+    assert.match(await h.page.locator('#weeklabel').innerText(), /Sonntag\s+15\.11\.2026 · KW 46/);
+    await h.page.locator('#todayw').click();
+    assert.equal((await heads(h))[0], 'Mi 18.11.');
+  });
+  test('heute ohne PIN abhakbar, gestern nur mit PIN, morgen gesperrt', async () => {
+    const h = await open({ viewport: IPAD, profiles: 3 });
+    const done = () => h.page.evaluate(() => window.__hp.getData().completions.map((c) => c.date));
+    const cell = h.page.locator('#gbody [data-p="pa"]').first();
+    await cell.click(); assert.deepEqual(await done(), ['2026-11-18']);
+    await h.page.locator('#nextw').click(); await cell.click();
+    assert.deepEqual(await done(), ['2026-11-18']); assert.equal(await h.page.locator('.pad').count(), 0);
+    await h.page.locator('#prevw').click(); await h.page.locator('#prevw').click(); await cell.click();
+    assert.deepEqual(await done(), ['2026-11-18']); await pin(h.page);
+    assert.deepEqual(await done(), ['2026-11-18', '2026-11-17']);
+  });
+  test('um Mitternacht wechselt die Tagesansicht auf den neuen Tag', async () => {
+    const h = await open({ viewport: IPAD, profiles: 3 });
+    await h.page.locator('#prevw').click();
+    await h.page.clock.fastForward('14:00:05');
+    await h.page.waitForFunction(() => /19\.11\./.test(document.querySelector('.dh').textContent), null, { timeout: 5000 });
+    assert.equal(await h.page.locator('.dh.today').count(), 3);
   });
 });

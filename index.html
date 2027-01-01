@@ -312,8 +312,6 @@ textarea.inp{font-size:16px}
 #main > #board{flex:1 1 0;min-width:0}
 #calpanel{display:none;flex:0 0 268px;flex-direction:column;background:#fff;margin:6px 6px 6px 0;border-radius:18px;box-shadow:var(--shadow);overflow:hidden;min-height:0}
 .withpanel #calpanel{display:flex}
-#calbtn{display:none;min-width:48px;min-height:48px;border:0;background:none;font-size:24px}
-.calon:not(.withpanel):not(.mobile) #calbtn{display:inline-block}
 .calhead{display:flex;align-items:center;padding:12px 12px 8px 14px;flex:0 0 auto}
 .caltitle{flex:1 1 auto;min-width:0}
 .caltitle b{display:block;font-size:18px}
@@ -422,28 +420,9 @@ textarea.inp{font-size:16px}
   .withpanel #main > #board{right:252px}
   .withpanel #calpanel{width:246px}
 }
-/* Zeit und Titel untereinander, damit auf dem iPad auch drei Wochen Platz haben. */
-.compactcal #main > #board{right:218px}
-.compactcal #calpanel{width:212px}
-.compactcal #calpanel .cev,.compactcal #calpanel .cev > span{display:block;width:100%}
-.compactcal #calpanel .ct{margin:0 0 3px;padding:0}
 #calpanel .cl{word-wrap:break-word}
-.tightweek .dh{font-size:13px}
-.tightweek .c.today .box{width:36px;height:36px}
-.tightweek .box{font-size:19px;border-width:2px;border-radius:7px}
-.tightweek .c.lock .box:after{font-size:10px;right:-4px;bottom:-6px}
-.tightweek .pigrow .pinfo{margin-left:4px}
-.tightweek .pigrow .pinfo .btn{padding:0 8px}
-.tightweek .pigrow .amount{font-size:22px}
-/* Wenn selbst die schmale Spalte nicht passt, Termine über dem Raster lassen. */
-.calband #main > #board{top:116px;right:0}
-.calband #calpanel{left:0;bottom:auto;width:auto;height:104px;margin-left:6px;display:block}
-.calband #calpanel .calhead{position:absolute;top:0;left:0;width:192px}
-.calband #calpanel .calfoot{position:absolute;left:0;bottom:0;width:192px;padding:0 4px 6px}
-.calband #calpanel .callist{position:absolute;left:192px;right:0;top:0;bottom:0;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:7px 0}
-.calband #calpanel .cev{display:inline-block;width:216px;height:88px;margin:0 6px 0 0;vertical-align:top;overflow:hidden}
-.calband #calpanel .cev > span{display:block;width:100%;margin:0}
-.calband #calpanel .cn,.calband #calpanel .cl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pigrow .pinfo{margin-left:4px}
+.pigrow .pinfo .btn{padding:0 10px}
 #app.tablet{display:block}
 .tablet #main{position:absolute;left:0;right:0;bottom:0;top:64px;height:auto;display:block}
 .tablet #main > #board{display:block}
@@ -463,7 +442,6 @@ textarea.inp{font-size:16px}
       <button class="navbtn today-btn" id="todayw">Heute</button>
     </div>
     <div id="lockind"></div>
-    <button id="calbtn" aria-label="Kalender öffnen">&#128197;</button>
     <button id="banks" aria-label="Sparschweine anzeigen" title="Sparschweine anzeigen">&#128055;</button>
     <button disabled id="gear" aria-label="Einstellungen">&#9881;&#65039;</button>
   </header>
@@ -489,7 +467,7 @@ textarea.inp{font-size:16px}
    Konstanten
    ===================================================================== */
 var STORE_KEY = 'haushaltsplaner.v2';
-var APP_VERSION = '1.13';
+var APP_VERSION = '1.14';
 var UNLOCK_MS = 120000;           /* PIN-Entsperrung: 2 Minuten */
 var PIN_MAX_FAILS = 5;
 var PIN_BLOCK_MS = 30000;
@@ -1099,9 +1077,15 @@ function renderWeekNav() {
   var d = currentWeekDates();
   var wl = $('weeklabel');
   wl.innerHTML = '';
-  appendKids(wl, ['KW ' + isoWeek(d[0]), h('small', null, fmtDM(d[0]) + ' – ' + fmtDate(d[6]))]);
-  $('todayw').disabled = ui.weekOffset === 0;
-  $('todayw').style.opacity = ui.weekOffset === 0 ? '.5' : '1';
+  var day = ui.dayView ? curSelDay(d) : null;
+  appendKids(wl, day
+    ? [DAYS_LONG[isoDay(day) - 1], h('small', null, fmtDate(day) + ' · KW ' + isoWeek(day))]
+    : ['KW ' + isoWeek(d[0]), h('small', null, fmtDM(d[0]) + ' – ' + fmtDate(d[6]))]);
+  $('prevw').setAttribute('aria-label', day ? 'Vorheriger Tag' : 'Vorherige Woche');
+  $('nextw').setAttribute('aria-label', day ? 'Nächster Tag' : 'Nächste Woche');
+  var atToday = day ? day === ui.today : ui.weekOffset === 0;
+  $('todayw').disabled = atToday;
+  $('todayw').style.opacity = atToday ? '.5' : '1';
 }
 function renderLock() {
   var el = $('lockind');
@@ -1191,10 +1175,10 @@ function paintCell(el, info, assign, isToday) {
   el.className = cls;
 }
 
-function layoutVars(nProfiles) {
+function layoutVars(nColumns) {
   var board = $('board');
   var W = board.clientWidth - 12;
-  var n = Math.max(1, nProfiles * 7);
+  var n = Math.max(1, nColumns);
   var taskW = 68;
   var colW = (W - taskW) / n;
   board.style.setProperty('--box', Math.max(22, Math.min(42, Math.floor(colW - 8))) + 'px');
@@ -1202,8 +1186,11 @@ function layoutVars(nProfiles) {
   return taskW;
 }
 
-function showCalPanel(width) {
-  return calActive() && width >= 700 && (width >= 900 || width <= window.innerHeight);
+function showCalPanel(width) { return calActive() && width >= 700; }
+/* Passt die Woche nicht neben den Kalender (mindestens 44 px je Feld), zeigt das Raster nur einen Tag.
+   80 px für Aufgabenspalte und Ränder, der Rest für die Kalenderspalte. */
+function needsDayView(width, nProfiles) {
+  return showCalPanel(width) && width - 80 - (width <= 970 ? 252 : 274) < nProfiles * 7 * 44;
 }
 
 function renderBoard() {
@@ -1217,14 +1204,10 @@ function renderBoard() {
   var acls = ui.mobile ? 'mobile' : 'tablet';
   cal.wasActive = calActive();
   if (cal.wasActive) acls += ' calon';
-  /* Auf kleinen Querformat-Bildschirmen bleibt der Kalenderknopf. */
-  if (showCalPanel(aw)) {
-    acls += ' withpanel';
-    /* 80 px für Aufgaben und Ränder. Je Kind heute 44 px, sonst mindestens 30 px. */
-    if (aw - 80 - (aw <= 970 ? 252 : 274) < profs.length * 7 * 44) {
-      acls += aw - 80 - 218 >= profs.length * (44 + 6 * 30) ? ' compactcal' : ' calband';
-    }
-  }
+  if (showCalPanel(aw)) acls += ' withpanel';
+  ui.dayView = needsDayView(aw, profs.length);
+  if (ui.dayView) dates = [curSelDay(dates)];
+  renderWeekNav();
   $('app').className = acls;
   $('banks').className = data.profiles.length ? 'available' : '';
   scheduleFit();
@@ -1246,14 +1229,9 @@ function renderBoard() {
 
   if (ui.mobile) { renderMobile(profs, dates); return; }
 
-  var taskWidth = layoutVars(profs.length);
-  var tight = $('app').classList.contains('withpanel') &&
-    ($('board').clientWidth - 12 - taskWidth) < profs.length * 7 * 44;
-  $('board').classList.toggle('tightweek', tight);
-  var week = dates.map(function (d) {
-    return tight && d === ui.today ? '44px' : 'minmax(0,1fr)';
-  }).join(' ');
-  var cols = taskWidth + 'px repeat(' + profs.length + ', ' + week + ')';
+  var nd = dates.length;
+  var taskWidth = layoutVars(profs.length * nd);
+  var cols = taskWidth + 'px repeat(' + (profs.length * nd) + ', minmax(0,1fr))';
   head.style.gridTemplateColumns = cols;
   body.style.gridTemplateColumns = cols;
   /* Die Sparschweine unabhängig vom Aufbau der einzelnen Aufgaben zeichnen. */
@@ -1271,13 +1249,13 @@ function renderBoard() {
   /* Kopf: Profilnamen + Tagesspalten */
   head.appendChild(h('div', { class: 'th', style: { 'grid-column': '1' } }, ''));
   profs.forEach(function (p, pi) {
-    head.appendChild(h('div', { class: 'ph', style: { 'grid-column': (2 + pi * 7) + ' / span 7', color: p.color } },
+    head.appendChild(h('div', { class: 'ph', style: { 'grid-column': (2 + pi * nd) + ' / span ' + nd, color: p.color } },
       [avatarEl(p), h('span', { class: 'nm' }, p.name)]));
     dates.forEach(function (d, di) {
       head.appendChild(h('div', {
         class: 'dh' + (di === 0 ? ' pstart' : '') + (d === ui.today ? ' today' : ''),
-        style: { 'grid-column': String(2 + pi * 7 + di) }
-      }, [h('b', null, DAYS[di]), tight ? String(+d.slice(8)) + '.' : fmtDM(d)]));
+        style: { 'grid-column': String(2 + pi * nd + di) }
+      }, [h('b', null, DAYS[isoDay(d) - 1]), fmtDM(d)]));
     });
   });
 
@@ -1297,7 +1275,7 @@ function renderBoard() {
       dates.forEach(function (d, di) {
         var el = h('button', {
           'data-t': t.id, 'data-p': p.id, 'data-d': d, 'data-ps': di === 0 ? '1' : '0', 'data-sep': spec ? '1' : '0',
-          style: { '--pc': p.color }, 'aria-label': t.title + ', ' + p.name + ', ' + DAYS[di] + ' ' + fmtDM(d)
+          style: { '--pc': p.color }, 'aria-label': t.title + ', ' + p.name + ', ' + DAYS[isoDay(d) - 1] + ' ' + fmtDM(d)
         });
         paintCell(el, cellInfo(t, p, a, d), a, d === ui.today);
         body.appendChild(el);
@@ -2952,10 +2930,9 @@ function calStart() {
    ===================================================================== */
 function renderAll() { renderTabs(); renderWeekNav(); renderBoard(); renderLock(); renderBanner(); }
 
-$('prevw').addEventListener('click', function () { var sd = curSelDay(currentWeekDates()); ui.weekOffset--; ui.selDay = addDays(sd, -7); renderWeekNav(); renderBoard(); });
-$('nextw').addEventListener('click', function () { var sd = curSelDay(currentWeekDates()); ui.weekOffset++; ui.selDay = addDays(sd, 7); renderWeekNav(); renderBoard(); });
+$('prevw').addEventListener('click', function () { shiftDay(ui.dayView ? -1 : -7); });
+$('nextw').addEventListener('click', function () { shiftDay(ui.dayView ? 1 : 7); });
 $('todayw').addEventListener('click', function () { ui.weekOffset = 0; ui.selDay = ui.today; renderWeekNav(); renderBoard(); });
-$('calbtn').addEventListener('click', function () { openCalendar(); });
 $('gear').addEventListener('click', function () { requirePin(openSettings, 'Einstellungen'); });
 
 var resizeTimer = null;
@@ -2984,7 +2961,9 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFi
 function refreshDay() {
   var next = todayStr();
   if (!data || next === ui.today) return false;
-  if (ui.weekOffset === 0 && ui.selDay === ui.today) ui.selDay = next;
+  /* In der Tagesansicht springt das Wandtablet um Mitternacht immer auf den neuen Tag. */
+  if (ui.dayView) ui.weekOffset = 0;
+  if (ui.dayView || (ui.weekOffset === 0 && ui.selDay === ui.today)) ui.selDay = next;
   ui.today = next;
   renderAll();
   if (cal.cfg.mode === 'demo') calFetch(null, null);
