@@ -48,6 +48,15 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 2. iCloud-Kalender fertig verbinden (aktuellen Worker einspielen, Diagnose auswerten)
 3. Zweiten Kalender ergänzen: beruflicher Microsoft-365-Kalender als persönlicher Kalender
 
+## Wartet auf den Eigentümer (am Rechner)
+- [ ] **Worker bei Cloudflare aktualisieren:** Inhalt von `worker/worker.mjs` (main) unter „Edit code“ einfügen, **Deploy**.
+      Danach in der App Optionen → Kalender → iCloud (Worker) → „Speichern und verbinden“ und die Meldung weitergeben.
+- [ ] **Beruflichen Kalender veröffentlichen:** Das Teilen-Fenster bietet nur Personen an. Im Browser prüfen:
+      outlook.office.com → Zahnrad → Kalender → Freigegebene Kalender → „Kalender veröffentlichen“, nur Verfügbarkeit, ICS-Link.
+      Fehlt der Abschnitt, ist es vermutlich von der Firma gesperrt: IT um Freigabe bitten.
+      Den Link nie in Chat oder Repo schreiben, nur als Secret im Worker.
+- [ ] **Version 2.0 auf dem iPad 4 ansehen**, Profilfotos unter Optionen neu hinzufügen.
+
 ## Zum beruflichen Kalender (gewünscht, noch nicht gebaut)
 - Weg: in Outlook als ICS-Link veröffentlichen, der Worker ruft ihn zusätzlich zu iCloud ab. Der Link gehört nur als Secret in den Worker.
 - Der Worker kann bisher entweder iCloud oder eine ICS-Adresse, noch nicht beides zusammen.
