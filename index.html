@@ -389,6 +389,15 @@ textarea.inp{font-size:16px}
 .listbtn > span,.listbtn > div{display:inline-block;vertical-align:middle}
 .listbtn > div{max-width:calc(100% - 70px)}
 .cday{cursor:pointer}
+
+/* Feste Grenzen statt verschachtelter Flex-Höhen: eine lange Aufgabenliste darf die Sparschweine
+   auch in alten Browsern nicht aus dem Bild schieben. */
+#app{position:fixed;left:0;top:0;right:0;bottom:0;height:auto}
+#main{position:relative;flex:1 1 0px;height:0}
+#main > #board{position:absolute;left:0;top:0;right:0;bottom:0}
+.withpanel #main > #board{right:274px}
+#calpanel{position:absolute;top:0;right:0;bottom:0;width:268px}
+#gscroll{flex:1 1 0px;height:0}
 </style>
 </head>
 <body>
@@ -427,7 +436,7 @@ textarea.inp{font-size:16px}
    Konstanten
    ===================================================================== */
 var STORE_KEY = 'haushaltsplaner.v2';
-var APP_VERSION = '1.9 (01.01.2027)';
+var APP_VERSION = '1.10 (01.01.2027)';
 var UNLOCK_MS = 120000;           /* PIN-Entsperrung: 2 Minuten */
 var PIN_MAX_FAILS = 5;
 var PIN_BLOCK_MS = 30000;

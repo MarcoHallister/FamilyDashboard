@@ -411,6 +411,19 @@ for (const layout of Object.keys(LAYOUTS)) {
 }
 
 describe('Darstellung', () => {
+  test('Sparschwein bleibt bei vielen Aufgaben im Bild, auch wenn ein alter Browser Flex-Höhen anders berechnet', async () => {
+    const d = seed();
+    for (let i = 0; i < 14; i++) {
+      d.tasks.push({ id: 'x' + i, title: 'X' + i, icon: '📚', value: 0.1, order: 10 + i });
+      d.assignments.push(assign('ax' + i, 'x' + i, 'pa', { type: 'weekdays', days: [1, 2, 3, 4, 5, 6, 7] }));
+    }
+    const h = await start('wide', d);
+    const visible = () => h.page.evaluate(() => [...document.querySelectorAll('#gfoot .pig')].map((e) => e.getBoundingClientRect().bottom <= innerHeight));
+    assert.deepEqual(await visible(), [true, true]);
+    await h.page.addStyleTag({ content: '#main,#board,#gscroll{min-height:auto !important}' });
+    assert.deepEqual(await visible(), [true, true]);
+    assert.ok(await h.page.evaluate(() => { const g = document.querySelector('#gscroll'); g.scrollTop = 9999; return g.scrollTop > 0; }), 'Aufgabenliste bleibt scrollbar');
+  });
   test('„+ Neue Aufgabe“ passt in seinen Rahmen', async () => {
     const h = await start('wide');
     const r = await h.page.locator('.addrow').evaluate((e) => [e.scrollWidth, e.clientWidth]);
