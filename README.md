@@ -6,6 +6,8 @@ ohne Build-Schritt, ohne Frameworks, ohne CDN, komplett offline.
 
 Zielgerät: Amazon Fire HD 8 im Querformat mit Fully Kiosk Browser.
 
+**Mitarbeit:** Absprachen und Plan stehen in [`docs/PROJEKT.md`](docs/PROJEKT.md), die Arbeitsregeln in [`AGENTS.md`](AGENTS.md).
+
 ## Installation auf dem Tablet
 
 1. `index.html` auf das Gerät kopieren, z. B. nach `/sdcard/Download/haushaltsplaner/index.html`.
