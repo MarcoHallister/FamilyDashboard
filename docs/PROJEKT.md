@@ -17,6 +17,14 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 |---|---|---|---|
 | Neues Design als getrennte Vorschau | `apt/zen-faraday-w9l6k1` | `design/index.html`, `tests/design.test.js` | 01.01.2027 |
 
+**Stand der Vorschau (Entwurf 3):** gebaut und getestet, wartet auf Rückmeldung, noch nicht auf `main`.
+- Start mit der Kalenderwoche, umschaltbar auf Monat. Ohne verbundenen Kalender startet die App mit den Aufgaben.
+- Menü: Kalender, Aufgaben (Tag oder Woche), Sparen (mit Auszahlung), Optionen. Auf dem Handy unten.
+- Personenleiste mit erledigten und fälligen Aufgaben. Antippen zeigt nur diese Person. Pins entfallen.
+- Steht der Name eines Kindes im Termintitel, bekommt der Termin dessen Farbe, sonst neutral grau.
+- Profilfotos unter Optionen, verkleinert und nur lokal gespeichert, in Backups enthalten.
+- Eigener Speicher `haushaltsplaner.design.*`, beim ersten Start eine Kopie der echten Daten.
+
 ## Entscheidungen
 | Datum | Entscheidung |
 |---|---|
@@ -35,6 +43,10 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 1. Design-Vorschau abstimmen (eigener Ordner, eigener Datenspeicher, die Live-App bleibt unverändert)
 2. Nach Freigabe in `index.html` übernehmen und `design/` entfernen
 3. iCloud-Kalender fertig verbinden
+
+## Offen zum neuen Design
+- Bei der Übernahme in `index.html` die Speicherschlüssel wieder auf `haushaltsplaner.*` stellen und die Tests anpassen
+- Auf dem echten iPad 4 prüfen
 
 ## Offene Ideen, noch nicht beschlossen
 - Abgleich zwischen Geräten und Zugriff von unterwegs. Denkbar über den vorhandenen Worker mit Datenbank.
