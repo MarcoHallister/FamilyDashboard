@@ -19,7 +19,7 @@ Zielgerät: Amazon Fire HD 8 im Querformat mit Fully Kiosk Browser.
 4. Beim ersten Start Eltern-PIN festlegen und Profile anlegen (optional mit Beispielaufgaben).
 5. **Gleich danach testen, ob die Daten einen Neustart überleben** (Konzept Abschnitt 2):
    eine Aufgabe abhaken, Fully komplett beenden, Gerät neu starten, Haken prüfen.
-   Unter ⚙️ → *Speicher* zeigt die App, ob `localStorage` und die IndexedDB-Zweitablage funktionieren.
+   Unter *Optionen* → *Speicher* zeigt die App, ob `localStorage` und die IndexedDB-Zweitablage funktionieren.
 
 ## Ansichten
 
@@ -33,12 +33,14 @@ Zielgerät: Amazon Fire HD 8 im Querformat mit Fully Kiosk Browser.
 
 Startansicht ist die Kalenderwoche, links liegt das Menü (Kalender, Aufgaben, Sparen, Optionen), oben die Personenleiste.
 Die Aufgaben stehen als Wochenraster. Passt die Woche bei vielen Profilen nicht in die Breite, zeigt das Raster nur einen Tag.
+Seit 2.1 ist die Heute-Spalte breiter, Sparen hat eine eigene Seite und Farbe steht nur für Personen.
+Die meisten Liniensymbole stammen aus [Lucide](https://lucide.dev) (ISC-Lizenz, Hinweis in `index.html`).
 Ältere Beschreibungen in diesem Dokument können davon abweichen, maßgeblich ist `docs/PROJEKT.md`.
 
 ## Ältere iPads
 
 Dieselbe Datei und dieselbe Adresse gelten für alle Geräte. Ab iOS 10.3 (z. B. iPad 4) ist das Layout dafür ausgelegt;
-Emojis, die erst mit iOS 12.1 kamen, werden dort automatisch durch ältere ersetzt (gespeichert bleibt das Original).
+Aufgabensymbole sind gezeichnet und hängen nicht von den Emojis des Geräts ab (gespeichert bleibt das Emoji). Nur eigene Zeichen zeigt das Gerät selbst an.
 Die Einschränkungen von Safari 10 sind in den Tests nachgestellt, auf echter Hardware ist das nicht automatisiert geprüft.
 iOS 9 (iPad 2, 3, mini 1) wird nicht unterstützt.
 

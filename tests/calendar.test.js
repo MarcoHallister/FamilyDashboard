@@ -400,10 +400,10 @@ describe('Wochenansicht breit: Zeitraster', () => {
     const col = h.page.locator('.wkcol[data-date="2026-11-18"]');
     assert.equal(await col.locator('.wev').count(), 3);
     const z = col.locator('.wev', { hasText: 'Zahnarzt' });
-    assert.equal(await z.evaluate((e) => e.style.top), '720px', '15:00 = 15 × 48 px');
-    assert.equal(await z.evaluate((e) => e.style.height), '46px');
+    assert.equal(await z.evaluate((e) => e.style.top), '840px', '15:00 = 15 × 56 px');
+    assert.equal(await z.evaluate((e) => e.style.height), '54px');
     const now = await col.locator('.nowline').evaluate((e) => parseFloat(e.style.top));
-    assert.ok(now >= 480 && now < 495, 'Jetzt-Linie bei 10:00, war ' + now);
+    assert.ok(now >= 560 && now < 575, 'Jetzt-Linie bei 10:00, war ' + now);
     assert.match(await h.page.locator('.wkall').innerText(), /Müllabfuhr/);
     assert.match(await h.page.locator('.wkall').innerText(), /Urlaub Oma/);
     assert.equal(await h.page.locator('.whd.today').getAttribute('data-date'), '2026-11-18');
@@ -417,9 +417,9 @@ describe('Wochenansicht breit: Zeitraster', () => {
     await openMax(h);
     await h.page.locator('.segweek').click();
     const get = (t) => h.page.locator('.wkcol[data-date="2026-11-18"] .wev', { hasText: t }).evaluate((e) => [e.style.left, e.style.width]);
-    assert.deepEqual(await get('Eins'), ['0%', 'calc(50% - 2px)']);
-    assert.deepEqual(await get('Zwei'), ['50%', 'calc(50% - 2px)']);
-    assert.deepEqual(await get('Drei'), ['0%', 'calc(100% - 2px)']);
+    assert.deepEqual(await get('Eins'), ['calc(0% + 3px)', 'calc(50% - 6px)']);
+    assert.deepEqual(await get('Zwei'), ['calc(50% + 3px)', 'calc(50% - 6px)']);
+    assert.deepEqual(await get('Drei'), ['calc(0% + 3px)', 'calc(100% - 6px)']);
   });
   test('Termin im Raster antippen öffnet die Details', async () => {
     const h = await open({ layout: 'wide' });
@@ -431,12 +431,12 @@ describe('Wochenansicht breit: Zeitraster', () => {
 });
 
 describe('Wochenansicht schmal: Tagesliste', () => {
-  test('sieben Tage untereinander mit allen Terminen', async () => {
+  test('Tage untereinander mit allen Terminen, ab heute eine volle Woche', async () => {
     const h = await open({ layout: 'mobile' });
     await openMax(h);
     await h.page.locator('.segweek').click();
-    assert.equal(await h.page.locator('.agd').count(), 7);
-    assert.match(await h.page.locator('.agd.today').innerText(), /Mittwoch, 18\.11\. · heute/);
+    assert.equal(await h.page.locator('.agd').count(), 9);
+    assert.match(await h.page.locator('.agd.today').innerText(), /^Heute, Mittwoch, 18\.11\.$/);
     assert.equal(await h.page.locator('.agenda .cev').count(), 10);
   });
 });
@@ -606,16 +606,11 @@ describe('Altes iPad (iOS 10.3, nachgestellt)', () => {
       window.__hp.cal.zonedToUtc(2026, 7, 1, 0, 0, 0, 'Europe/Berlin')]);
     assert.deepEqual(r, [Date.UTC(2026, 10, 18, 20), Date.UTC(2026, 5, 30, 22)]);
   });
-  test('fehlende Emojis werden ersetzt, gespeichert bleibt das Original', async () => {
+  test('Aufgabensymbole brauchen keine Emojis des Geräts, gespeichert bleibt das Original', async () => {
     const h = await open({ viewport: IPAD, init: () => { CanvasRenderingContext2D.prototype.fillText = function () {}; } });
     await h.page.click('#navtasks');
-    assert.equal(await h.page.locator('[data-task="t1"] .ticon').first().innerText(), '🛏️');
+    assert.equal(await h.page.locator('[data-task="t1"] .ticon').first().locator('svg').count(), 1);
     assert.equal(await h.page.evaluate(() => window.__hp.getData().tasks[0].icon), '🧹');
-  });
-  test('aktuelle Geräte zeigen die Original-Symbole', async () => {
-    const h = await open({ viewport: IPAD });
-    await h.page.click('#navtasks');
-    assert.equal(await h.page.locator('[data-task="t1"] .ticon').first().innerText(), '🧹');
   });
   test('ohne Flex auf Schaltflächen: Kreise bleiben mittig', async () => {
     const h = await open({ viewport: IPAD });

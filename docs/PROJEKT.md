@@ -10,7 +10,7 @@ Es ist ein privates Familienprojekt und soll **nicht kommerziell** werden. Anges
 fester Qualitätsstandard: im Dauerbetrieb zuverlässig, gut lesbar, für Kinder leicht bedienbar, jede Änderung getestet.
 
 ## Aktueller Stand
-- **Live:** Version 2.0 auf `main`, neues Design, https://marcohallister.github.io/FamilyDashboard/
+- **Live:** Version 2.1 auf `main`, überarbeitetes Design, https://marcohallister.github.io/FamilyDashboard/
 - **Geräte:** iPad 4 (iOS 10.3.3) mit Geführtem Zugriff, Fire HD 8 mit Fully Kiosk, iPhone
 - **Kalender:** Der Worker (`worker/worker.mjs`) ist bei Cloudflare angelegt und erreicht iCloud, hat aber zuletzt keinen
   Kalender erkannt. Nächster Schritt: aktuelle Fassung einspielen und die Diagnosemeldung auswerten.
@@ -18,14 +18,21 @@ fester Qualitätsstandard: im Dauerbetrieb zuverlässig, gut lesbar, für Kinder
 ## Woran gerade gearbeitet wird
 | Aufgabe | Branch | Dateien | Seit |
 |---|---|---|---|
-| Überarbeitetes Design, Entwurf wartet auf Rückmeldung, App noch unverändert | `apt/zen-faraday-w9l6k1` | später `index.html` | 01.01.2027 |
+| derzeit nichts | | | |
 
 ## So ist die App aufgebaut (ab 2.0)
 - Start mit der Kalenderwoche, umschaltbar auf Monat. Ohne verbundenen Kalender startet die App mit den Aufgaben.
 - Menü: Kalender, Aufgaben, Sparen (mit Auszahlung), Optionen. Auf dem Handy unten.
-- Aufgaben: Wochenraster. Werden die Felder schmaler als 36 px, zeigt dasselbe Raster nur einen Tag. Symbol antippen zeigt Details.
+- Aufgaben: Wochenraster mit breiter Heute-Spalte. Vergangene Tage zeigen Haken oder Punkt, die Zukunft ist leer. Hat eine Person
+  weniger als 252 px Breite, zeigt dasselbe Raster nur einen Tag. Symbol antippen zeigt Details.
+- Nach dem Abhaken von heute erscheint 6 Sekunden „Rückgängig“ im Kopf, nicht über den Aufgaben.
+- Sparen ist eine eigene Seite: Guthaben, Summe dieser Woche, letzte Auszahlung, Auszahlen mit PIN.
+- Der Kalender folgt der Uhrzeit, solange niemand selbst geschoben hat. Im Kopf steht immer der Stand der Termine.
+  Auf dem Handy beginnt die Liste bei heute und reicht sieben Tage voraus.
+- Farben: `SHADES` und `shades()` leiten aus der gespeicherten Profilfarbe einen kräftigen, einen hellen und einen dunklen Ton ab.
+- Symbole: gespeichert bleibt das Emoji, `TASK_ICONS` zeigt dazu ein Liniensymbol (meist Lucide, ISC-Lizenz). Eigene Zeichen bleiben unverändert.
 - Handy: Tagesleiste und ein Kreis je Aufgabe, direkt antippen hakt ab. Details unter „Aufgaben verwalten“.
-- Personenleiste mit erledigten und fälligen Aufgaben. Antippen zeigt nur diese Person. Pins gibt es nicht mehr.
+- Personenleiste mit Fortschrittsring und Zahl, in den Aufgaben zugleich Spaltenkopf. Antippen zeigt nur diese Person. Pins gibt es nicht mehr.
 - Steht der Name eines Kindes im Termintitel, bekommt der Termin dessen Farbe, sonst neutral grau.
 - Profilfotos unter Optionen, verkleinert und nur lokal gespeichert, in Backups enthalten.
 - Tests: `app` (Regeln, PIN, Sparen), `calendar` (Termine), `views` (Ansichten, Fotos), `worker`.
@@ -51,25 +58,19 @@ einen Fahrplan mit prüfbaren Kriterien. **Es ist ein Vorschlag.** Verbindlich w
 | 01.01.2027 | Profilfotos gewünscht. Kein Wetter, Essensplan vorerst nicht |
 | 01.01.2027 | Nicht kommerziell. Maßstab sind Reifegrad und Qualität, nicht der Wettbewerb |
 | 01.01.2027 | Ergebnisse, Entscheidungen und Absprachen werden immer im Repo dokumentiert, damit alle Werkzeuge denselben Stand haben |
+| 01.01.2027 | Überarbeitetes Design freigegeben (2.1): Farbe steht nur für Personen, Auswahl und Uhrzeit dunkel, Termine hell ohne Streifen |
+| 01.01.2027 | 2.1: Liniensymbole statt Emojis, breite Heute-Spalte, Punkte für vergangene Tage, „Rückgängig“, Sparen als eigene Seite |
 | 01.01.2027 | Beruflicher Microsoft-365-Kalender soll als persönlicher Kalender dazukommen |
 
 ## Plan
-1. Version 2.0 auf dem echten iPad 4 prüfen
+1. Version 2.1 auf dem echten iPad 4 prüfen
 2. iCloud-Kalender fertig verbinden (aktuellen Worker einspielen, Diagnose auswerten)
 3. Zweiten Kalender ergänzen: beruflicher Microsoft-365-Kalender als persönlicher Kalender
 
 Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`):
-- 2.1 Verlässlichkeit und Lesbarkeit: aktuelle Uhrzeit bleibt im Bild, Rückkehr zur aktuellen Woche, Stand der Termine, Kontraste
-- 2.2 Bedienung durch Kinder: breitere Heute-Spalte, „Rückgängig“, Aufgabendetails, dichte und kurze Termine
-- ab 2.3: Nachtansicht, Sparziele, Auszahlung zurücknehmen, Optionen als Übersicht
-
-## Designentwurf vom 01.01.2027 (gewünscht: professioneller und ästhetischer, noch nicht freigegeben)
-- Farbe steht nur für Personen. Auswahl, Menü und aktuelle Uhrzeit sind dunkel statt blau
-- Terminblöcke in hellem Pastell mit dunkler Schrift im selben Farbton, ohne Streifen (weicht von `DESIGN.md` ab)
-- Einheitliche Liniensymbole statt Emojis, auch für Aufgaben
-- Personenleiste mit Fortschrittsring, in den Aufgaben zugleich Spaltenkopf
-- Heute-Spalte breiter, vergangene Tage nur als Haken oder Punkt, „Rückgängig“ nach dem Abhaken
-- Sparen als eigene Seite statt Fenster, Handy-Kalender beginnt bei heute
+- Verlässlichkeit: automatische Rückkehr zur aktuellen Woche, genauere Fehlermeldungen statt „Offline“
+- Bedienung: Details dichter und kurzer Termine
+- später: Nachtansicht, Sparziele, Auszahlung zurücknehmen, Optionen als Übersicht
 
 ## Offene Entscheidungen des Eigentümers
 1. Person antippen: Kalender filtern statt zu den Aufgaben wechseln?
@@ -78,8 +79,7 @@ Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`)
 4. Sparziel je Kind, auf Wunsch mit Foto?
 5. Sparbeträge verbergen, bis man tippt?
 6. PIN-Zeit bei jeder Eingabe neu beginnen lassen?
-7. Hellere Terminflächen mit Farbstreifen, breite Heute-Spalte und Punkte für vergangene Tage?
-8. Alter der Kinder (ungefähr, ohne Namen) und Höhe des Tablets an der Wand?
+7. Alter der Kinder (ungefähr, ohne Namen) und Höhe des Tablets an der Wand?
 
 ## Wartet auf den Eigentümer (am Rechner)
 - [ ] **Worker bei Cloudflare aktualisieren:** Inhalt von `worker/worker.mjs` (main) unter „Edit code“ einfügen, **Deploy**.
@@ -88,7 +88,7 @@ Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`)
       outlook.office.com → Zahnrad → Kalender → Freigegebene Kalender → „Kalender veröffentlichen“, nur Verfügbarkeit, ICS-Link.
       Fehlt der Abschnitt, ist es vermutlich von der Firma gesperrt: IT um Freigabe bitten.
       Den Link nie in Chat oder Repo schreiben, nur als Secret im Worker.
-- [ ] **Version 2.0 auf dem iPad 4 ansehen**, Profilfotos unter Optionen neu hinzufügen.
+- [ ] **Version 2.1 auf dem iPad 4 ansehen**, Profilfotos unter Optionen neu hinzufügen.
 
 ## Zum beruflichen Kalender (gewünscht, noch nicht gebaut)
 - Weg: in Outlook als ICS-Link veröffentlichen, der Worker ruft ihn zusätzlich zu iCloud ab. Der Link gehört nur als Secret in den Worker.
@@ -103,6 +103,7 @@ Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`)
 ## Verlauf
 | Version | Inhalt |
 |---|---|
+| 2.1 | Überarbeitetes Design: Farbe nur für Personen, Liniensymbole, breite Heute-Spalte, „Rückgängig“, Sparen als Seite |
 | 2.0 | Neues Design: Kalender als Hauptansicht, Menü, Personenleiste, Profilfotos |
 | 1.14 | Tagesansicht, wenn die Woche nicht neben den Kalender passt |
 | 1.13 | Kalender auch bei drei angepinnten Profilen sichtbar |

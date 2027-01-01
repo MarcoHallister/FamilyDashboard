@@ -393,7 +393,7 @@ for (const layout of Object.keys(LAYOUTS)) {
       const h = await start(layout);
       const text = await h.page.locator('#board').innerText();
       for (const name of ['Zimmer aufräumen', 'Müll rausbringen', 'Nur Ben']) assert.ok(!text.includes(name), name + ' darf nicht als Text erscheinen');
-      assert.equal(await h.page.locator('#gbody .ticon.emo').first().textContent(), '🧹');
+      assert.equal(await h.page.locator('#gbody .ticon').first().getAttribute('data-icon'), '🧹');
     });
     test('Aufgabe ohne Symbol zeigt die ersten zwei Buchstaben', async () => {
       const h = await start(layout);
@@ -401,7 +401,7 @@ for (const layout of Object.keys(LAYOUTS)) {
     });
     test('alle Profile stehen nebeneinander, Antippen zeigt nur eines und dann wieder alle', async () => {
       const h = await start(layout);
-      const sel = layout === 'mobile' ? '.mcard' : '.ph';
+      const sel = layout === 'mobile' ? '.mcard' : '.pigrow .pf';
       assert.equal(await h.page.locator(sel).count(), 2);
       await h.page.locator('.person').nth(1).click();
       assert.equal(await h.page.locator(sel).count(), 1);
@@ -412,7 +412,7 @@ for (const layout of Object.keys(LAYOUTS)) {
       const h = await start(layout);
       const heads = layout === 'mobile' ? '.dchip' : '.dh';
       assert.equal(await h.page.locator(heads).count(), layout === 'mobile' ? 7 : 14);
-      assert.equal(await h.page.locator(layout === 'mobile' ? '.dchip.today .dn' : '.dh.today').first().innerText().then((t) => t.replace(/\s+/g, ' ')), layout === 'mobile' ? '18' : 'Mi 18.11.');
+      assert.equal(await h.page.locator(layout === 'mobile' ? '.dchip.today .dn' : '.dh.today').first().innerText().then((t) => t.replace(/\s+/g, ' ')), layout === 'mobile' ? '18' : 'Heute 18');
       assert.match(await h.page.locator('#weeklabel').innerText(), /KW 47/);
       await h.page.locator('#nextw').click();
       assert.match(await h.page.locator('#weeklabel').innerText(), /KW 48/);
@@ -490,6 +490,7 @@ for (const layout of Object.keys(LAYOUTS)) {
       const h = await start(layout, seed({ completions: [done('pa', 't1', TODAY, 0.5)] }));
       await openPayout(h); await enterPin(h);
       await h.page.locator('.dlg-foot').getByRole('button', { name: 'Abbrechen' }).click();
+      await h.page.click('#navtasks');
       await settleTick(h);
       await assertRelocksAfter(h);
     });

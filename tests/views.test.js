@@ -69,7 +69,7 @@ describe('Kalender als Hauptansicht', () => {
   test('Termin trägt die Farbe des Kindes aus dem Titel, sonst neutral', async () => {
     const page = await open('ipadQuer', { view: 'cal' });
     const c = await page.evaluate(() => [...document.querySelectorAll('.wev')].reduce((o, e) => { o[e.querySelector('b').textContent] = e.style.getPropertyValue('--pc'); return o; }, {}));
-    assert.deepEqual(c, { 'Zahnarzt Leah': '#2e9b57', 'Fußballtraining Ben': '#2f6fde', Elternabend: '#7b86a8' });
+    assert.deepEqual(c, { 'Zahnarzt Leah': '#1f7a4d', 'Fußballtraining Ben': '#2f66c9', Elternabend: '#5f6577' });
   });
   test('Umschalten auf Monat, Blättern, Termin öffnen', async () => {
     const page = await open('ipadQuer', { view: 'cal' });
@@ -94,9 +94,9 @@ describe('Kalender als Hauptansicht', () => {
   });
   test('Dauerbetrieb: Uhr läuft, nach dem Wochenwechsel zeigt der Kalender die neue Woche', async () => {
     const page = await open('ipadQuer', { view: 'cal' });
-    assert.match(await page.locator('#clock').innerText(), /Mi, 18\. November/);
+    assert.match(await page.locator('#clock').innerText(), /Mittwoch, 18\. November/);
     await page.clock.fastForward((120 * 3600 + 5) * 1000);
-    await page.waitForFunction(() => /KW 48/.test(document.querySelector('.caltitle2').textContent) && /Mo, 23\. November/.test(document.querySelector('#clock').textContent), null, { timeout: 5000 });
+    await page.waitForFunction(() => /KW 48/.test(document.querySelector('.caltitle2').textContent) && /Montag, 23\. November/.test(document.querySelector('#clock').textContent), null, { timeout: 5000 });
   });
 });
 describe('Aufgaben', () => {
@@ -105,7 +105,7 @@ describe('Aufgaben', () => {
       if (ctx) await ctx.close();
       const page = await open(size, { kids });
       assert.equal(await page.locator('.dh').count(), cols, size + ' mit ' + kids);
-      const r = await page.evaluate(() => ({ breit: [...document.querySelectorAll('.c')].every((e) => e.offsetWidth >= 36), rechts: document.querySelector('#gbody').getBoundingClientRect().right <= innerWidth,
+      const r = await page.evaluate(() => ({ breit: [...document.querySelectorAll('.c')].every((e) => e.offsetWidth >= (e.classList.contains('today') ? 60 : 26)), rechts: document.querySelector('#gbody').getBoundingClientRect().right <= innerWidth,
         schwein: [...document.querySelectorAll('.pigrow .pig')].map((e) => { const b = e.getBoundingClientRect(); return b.width > 40 && b.bottom <= innerHeight; }) }));
       assert.deepEqual(r, { breit: true, rechts: true, schwein: Array(kids).fill(true) }, size + ' mit ' + kids);
       if (cols === kids) assert.equal(await page.locator('.dh.today').count(), kids);
@@ -136,6 +136,103 @@ describe('Aufgaben', () => {
     await page.addStyleTag({ content: 'button{display:block !important}' });
     const r = await page.evaluate(() => [...document.querySelectorAll('.c .box')].map((e) => { const a = e.getBoundingClientRect(), c = e.parentNode.getBoundingClientRect(); return Math.max(Math.abs(a.left + a.width / 2 - c.left - c.width / 2), Math.abs(a.top + a.height / 2 - c.top - c.height / 2)); }));
     assert.ok(r.length > 0 && Math.max(...r) < 4, String(Math.max(...r)));
+  });
+});
+describe('Version 2.1', () => {
+  const at = (page, q) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; }), q);
+  test('Personen und Tagesköpfe stehen genau über ihren Spalten', async () => {
+    for (const [size, kids] of [['ipadQuer', 3], ['ipadQuer', 4], ['ipadHoch', 2], ['fire', 3]]) {
+      if (ctx) await ctx.close();
+      const page = await open(size, { kids }), person = await at(page, '.person'), head = await at(page, '.dh.today'), cell = await at(page, '.c.today[data-t="t0"]');
+      assert.equal(cell.length, kids);
+      for (let i = 0; i < kids; i++) {
+        assert.ok(Math.abs(head[i][0] - cell[i][0]) < 2 && Math.abs(head[i][1] - cell[i][1]) < 2, size + ' Kopf ' + i);
+        assert.ok(person[i][0] <= cell[i][0] + 3 && person[i][1] >= cell[i][1] - 3, size + ' Person ' + i);
+      }
+    }
+  });
+  for (const size of ['ipadQuer', 'handy']) test(`„Rückgängig“ nimmt den Haken zurück und verdeckt keine Aufgabe [${size}]`, async () => {
+    const page = await open(size);
+    await field(page, 0).click();
+    assert.match(await page.locator('#toast').innerText(), /Anna: Aufgabe 0 erledigt/);
+    const [t] = await at(page, '#toast'), [g] = await at(page, '#gscroll');
+    assert.ok(t[3] <= g[2] && t[0] >= 0 && t[1] <= SIZES[size][0], 'Meldung liegt über dem Raster');
+    await page.locator('#toast button').click();
+    assert.equal(await page.evaluate(() => window.__hp.getData().completions.length), 0);
+    assert.equal(await page.evaluate(() => window.__hp.balance('p0')), 0);
+    assert.equal(await page.locator('.pig.wobble').count(), 0);
+  });
+  test('„Rückgängig“ verschwindet beim Wechsel der Ansicht', async () => {
+    const page = await open('ipadQuer');
+    await field(page, 0).click(); await page.click('#banks');
+    assert.equal(await page.locator('#toast.show').count(), 0);
+  });
+  test('vergangene Tage zeigen einen Punkt oder Haken, die Zukunft ist leer', async () => {
+    const page = await open('ipadQuer'), w = (d) => field(page, 0, d).locator('.box').evaluate((e) => [e.offsetWidth, getComputedStyle(e).visibility]);
+    assert.deepEqual([await w('2026-11-17'), await w(TODAY), await w('2026-11-19')], [[7, 'visible'], [44, 'visible'], [7, 'hidden']]);
+  });
+  test('Sparen ist eine eigene Seite mit Wochensumme und letzter Auszahlung', async () => {
+    for (const size of ['ipadQuer', 'handy']) {
+      if (ctx) await ctx.close();
+      const page = await open(size);
+      await field(page, 0).click(); await page.click('#banks');
+      assert.equal(await page.locator('.bank-card').count(), 3); assert.equal(await page.locator('.overlay').count(), 0);
+      const card = page.locator('.bank-card').first();
+      assert.match(await card.innerText(), /0,20 €[\s\S]*\+0,20 € diese Woche[\s\S]*Noch nichts/);
+      await card.getByRole('button', { name: 'Auszahlen' }).click(); await pin(page);
+      await page.locator('.dlg-foot').getByRole('button', { name: 'Auszahlen' }).click();
+      assert.match(await card.innerText(), /0,00 €[\s\S]*\+0,20 € diese Woche[\s\S]*0,20 € am 18\.11\./);
+      await page.click('#navtasks'); assert.equal(await page.locator('.bank-card').count(), 0);
+    }
+  });
+  test('Handy: die Terminliste beginnt bei heute', async () => {
+    const page = await open('handy', { view: 'cal' });
+    await page.waitForSelector('.agenda .cev');
+    await page.waitForFunction(() => Math.abs(document.querySelector('.agd.today').getBoundingClientRect().top - document.querySelector('.agenda').getBoundingClientRect().top) < 3, null, { timeout: 3000 });
+  });
+  test('Kalender folgt der Uhrzeit, eine selbst gewählte Position bleibt', async () => {
+    const page = await open('ipadQuer', { view: 'cal' }), top = () => page.evaluate(() => document.querySelector('.wkscroll').scrollTop);
+    assert.equal(await top(), 9 * 56);
+    await page.clock.fastForward(2 * 3600 * 1000); await page.waitForTimeout(150);
+    assert.equal(await top(), 11 * 56);
+    await page.evaluate(() => { document.querySelector('.wkscroll').scrollTop = 100; });
+    await page.clock.fastForward(61000); await page.waitForTimeout(150);
+    assert.equal(await top(), 100);
+  });
+  test('Stand der Termine ist immer sichtbar', async () => {
+    const page = await open('ipadQuer', { view: 'cal' });
+    assert.equal(await page.locator('.calstamp').innerText(), 'Beispieltermine');
+    await page.evaluate(() => { const c = window.__hp.cal.state; c.cfg.mode = 'ics'; c.fetchedAt = Date.now() - 86400000; c.views.forEach((f) => f()); });
+    assert.match(await page.locator('.calstamp').innerText(), /^Stand 17\.11\. \d\d:\d\d$/);
+  });
+  test('Uhrzeit im Termin wird nie angeschnitten', async () => {
+    const page = await open('ipadHoch', { view: 'cal' });
+    await page.waitForSelector('.wev');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('.wev .wt')].every((e) => !e.offsetHeight || e.getBoundingClientRect().bottom <= e.parentNode.getBoundingClientRect().bottom + 1)), true);
+  });
+  test('fünf Personen: Namen und Zahlen bleiben lesbar, am Handy lässt sich die Leiste schieben', async () => {
+    let page = await open('ipadHoch', { kids: 5 });
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.person')].every((e) => e.querySelector('.pname').clientWidth >= 36 && e.querySelector('.pcount').getBoundingClientRect().top >= e.querySelector('.pname').getBoundingClientRect().bottom - 1)));
+    await ctx.close(); page = await open('handy', { kids: 5 });
+    await page.locator('.person').nth(4).click();
+    assert.equal(await page.locator('.mcard').count(), 1);
+  });
+  test('eigenes Zeichen bleibt erhalten, bekannte Symbole werden gezeichnet', async () => {
+    const page = await open('ipadQuer');
+    assert.equal(await page.locator('[data-task="t0"] svg').count(), 1);
+    await page.evaluate(() => { window.__hp.getData().tasks[0].icon = '🦄'; }); await page.click('#navtasks');
+    assert.equal(await page.locator('[data-task="t0"]').innerText(), '🦄');
+  });
+  test('Schrift ist auf jeder Personenfarbe lesbar, gespeicherte Farben bleiben', async () => {
+    const page = await open('ipadQuer', { kids: 5 }), before = await page.evaluate(() => window.__hp.getData().profiles.map((p) => p.color));
+    const low = await page.evaluate(() => {
+      const lum = (c) => { const v = c.match(/\d+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+      const D = window.__hp.getData(); D.profiles[4].color = '#ffee00'; document.querySelector('#navtasks').click();
+      return Math.min(...[...document.querySelectorAll('.person')].map((e) => Math.min(ratio(getComputedStyle(e).color, getComputedStyle(e).backgroundColor), ratio('rgb(255,255,255)', getComputedStyle(e.querySelector('.avatar')).backgroundColor))));
+    });
+    assert.ok(low >= 4.5, 'kleinster Kontrast ' + low);
+    assert.deepEqual(before, ['#e4572e', '#2f6fde', '#2e9b57', '#9b51e0', '#f08a24']);
   });
 });
 describe('Handy', () => {

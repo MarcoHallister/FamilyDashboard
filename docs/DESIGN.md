@@ -2,6 +2,7 @@
 
 > **Status: Vorschlag, noch nicht beschlossen.** Stand 01.01.2027, bezogen auf Version 2.0. Beschlossen ist nur, was in
 > [`PROJEKT.md`](PROJEKT.md) unter „Entscheidungen“ steht. Bei Widersprüchen gilt `PROJEKT.md`.
+> Version 2.1 setzt einen Teil davon um und weicht bei den Terminen bewusst ab (heller Ton ohne Farbstreifen).
 >
 > **Ziel:** ein privates Familienprojekt mit hohem Reifegrad und verlässlicher Qualität. Es soll nicht verkauft werden.
 > Andere Produkte dienen nur als Maßstab und Ideengeber.
