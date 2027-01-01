@@ -17,7 +17,7 @@ ihr Sparschwein. Eltern verwalten alles per PIN.
 |---|---|---|---|
 | Neues Design als getrennte Vorschau | `apt/zen-faraday-w9l6k1` | `design/index.html`, `tests/design.test.js` | 01.01.2027 |
 
-**Stand der Vorschau (Entwurf 5):** gebaut und getestet, wartet auf Rückmeldung, noch nicht auf `main`.
+**Stand der Vorschau (Entwurf 5):** zum Ausprobieren unter https://marcohallister.github.io/FamilyDashboard/design/, wartet auf Rückmeldung vom iPad 4.
 - Start mit der Kalenderwoche, umschaltbar auf Monat. Ohne verbundenen Kalender startet die App mit den Aufgaben.
 - Menü: Kalender, Aufgaben, Sparen (mit Auszahlung), Optionen. Auf dem Handy unten.
 - Aufgaben: Wochenraster. Werden die Felder schmaler als 36 px, zeigt dasselbe Raster nur einen Tag. Symbol antippen zeigt Details.
