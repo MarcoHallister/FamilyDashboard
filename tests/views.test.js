@@ -235,6 +235,37 @@ describe('Version 2.1', () => {
     assert.deepEqual(before, ['#e4572e', '#2f6fde', '#2e9b57', '#9b51e0', '#f08a24']);
   });
 });
+describe('Version 2.2', () => {
+  const general = (page) => page.locator('.wev', { hasText: 'Elternabend' }).evaluate((e) => e.style.getPropertyValue('--pc'));
+  test('Farbe für allgemeine Termine: unter Optionen wählbar, sofort sichtbar, gespeichert, Termine der Kinder unverändert', async () => {
+    const page = await open('ipadQuer', { view: 'cal' });
+    await page.click('#gear'); await pin(page);
+    assert.equal(await page.locator('.calcolors .colorbtn.on').getAttribute('aria-label'), 'Grau');
+    await page.locator('.calcolors').getByRole('button', { name: 'Türkis' }).click();
+    assert.equal(await page.locator('.calcolors .colorbtn.on').getAttribute('aria-label'), 'Türkis');
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    assert.equal(await general(page), '#127887');
+    assert.equal(await page.locator('.wev', { hasText: 'Zahnarzt Leah' }).evaluate((e) => e.style.getPropertyValue('--pc')), '#1f7a4d');
+    await page.waitForTimeout(600); await page.reload(); await page.waitForSelector('.wev');
+    assert.equal(await general(page), '#127887');
+  });
+  test('alte und ungültige Backups bekommen die neutrale Farbe', async () => {
+    const page = await open('ipadQuer', { view: 'cal' });
+    const c = (v) => page.evaluate((x) => { const d = JSON.parse(JSON.stringify(window.__hp.getData())); if (x === null) delete d.settings.calColor; else d.settings.calColor = x; return window.__hp.normalize(d).settings.calColor; }, v);
+    assert.deepEqual([await c(null), await c('url(x)'), await c('#1597a8')], ['#6b7280', '#6b7280', '#1597a8']);
+  });
+  test('heute ist im Kalender dunkel gerahmt, Kopf und Spalte sind bündig', async () => {
+    for (const size of ['ipadQuer', 'ipadHoch']) {
+      if (ctx) await ctx.close();
+      const page = await open(size, { view: 'cal' });
+      const r = await page.evaluate(() => { const a = document.querySelector('.whd.today'), b = document.querySelector('.wkcol.today'), x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
+        return [getComputedStyle(a).backgroundColor, getComputedStyle(b).borderLeftColor, getComputedStyle(b).borderRightWidth, Math.abs(x.left - y.left) < 1.5 && Math.abs(x.right - y.right) < 1.5]; });
+      assert.deepEqual(r, ['rgb(28, 33, 48)', 'rgb(28, 33, 48)', '2px', true], size);
+      await page.click('.segmonth');
+      assert.match(await page.locator('.cday.today').evaluate((e) => getComputedStyle(e).boxShadow), /rgb\(28, 33, 48\).*inset/);
+    }
+  });
+});
 describe('Handy', () => {
   test('Menü unten verdeckt nichts, alle vier Punkte sichtbar, Personen passen in die Breite', async () => {
     const page = await open('handy');

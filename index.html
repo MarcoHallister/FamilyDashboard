@@ -592,14 +592,14 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Robo
 .wkhead{padding:0}
 .whd{padding:0;height:48px;line-height:48px;font-size:14px;color:var(--muted)}
 .whd b,.whd.today b{display:inline-block;margin:0 0 0 7px;font-size:17px;line-height:32px;font-weight:500}
-.whd.today{color:var(--ink);font-weight:600;background:#f7f8fa;border-radius:14px 14px 0 0}
-.whd.today b{width:auto;min-width:32px;padding:0 6px;border-radius:16px;background:var(--ink);font-weight:600;text-align:center}
+.whd.today{color:#fff;font-weight:600;background:var(--ink);border-radius:14px 14px 0 0}
+.whd.today b{width:auto;min-width:32px;padding:0 6px;border-radius:16px;background:#fff;color:var(--ink);font-weight:600;text-align:center}
 .wkall > div{padding:2px 4px 6px}
-.wkall > .today{background:#f7f8fa}
+.wkall > .today{border:solid var(--ink);border-width:0 2px}
 .cchip,.cchip.all{color:var(--pcd);border-radius:7px;font-size:12px;font-weight:600;line-height:18px;padding:2px 7px}
 .wkhours div{height:56px;padding:0 9px 0 0;font-size:12px;top:-8px}
 .wkcol{background-size:100% 56px}
-.wkcol.today{background-color:#f7f8fa}
+.wkcol.today{border:solid var(--ink);border-width:0 2px 2px}
 .wev{color:var(--pcd);border-radius:10px;padding:7px 9px;line-height:15px}
 .wev b{line-height:17px}
 .wkcol.today .wev b{font-size:15px}
@@ -611,6 +611,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Robo
 .nowline{background:var(--ink)}
 .nowline span{position:absolute;right:5px;top:-10px;height:21px;line-height:21px;border-radius:11px;padding:0 9px;background:var(--ink);color:#fff;font-size:12px;font-weight:600}
 .cwd div{font-weight:500}
+.cday.today{box-shadow:inset 0 0 0 2px var(--ink)}
 .cday.today .cnum{background:var(--ink)}
 .cday.out .cnum{color:#767d90}
 .cday.out .cchip{opacity:.6}
@@ -769,7 +770,9 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Robo
 .mobile .calbody{padding:0 14px}
 body:not(.wide) #toast{bottom:76px}
 body:not(.wide) #toast.act{bottom:auto}
-.colorbtn{flex:0 0 auto}
+.colorbtn{flex:0 0 auto;padding:0;color:#fff}
+.colorbtn.on{box-shadow:0 0 0 3px var(--ink)}
+.calcolors .colorbtn{margin:4px 10px 4px 4px}
 .mobile #calslot:empty{display:none}
 @media (max-width:700px){.prow{flex-wrap:wrap;padding:10px 0}.prow .grow{order:-1;flex:1 1 100%;margin:0 0 6px}}
 
@@ -843,7 +846,7 @@ body:not(.wide) #toast.act{bottom:auto}
    Konstanten
    ===================================================================== */
 var STORE_KEY = 'haushaltsplaner.v2';
-var APP_VERSION = '2.1';
+var APP_VERSION = '2.2';
 var UNLOCK_MS = 120000;           /* PIN-Entsperrung: 2 Minuten */
 var PIN_MAX_FAILS = 5;
 var PIN_BLOCK_MS = 30000;
@@ -1095,7 +1098,7 @@ var ui = {
 function emptyData() {
   return {
     version: 2, savedAt: 0,
-    settings: { pinHash: null, pinSalt: null, currency: 'EUR', piggyFull: 20, selected: null },
+    settings: { pinHash: null, pinSalt: null, currency: 'EUR', piggyFull: 20, calColor: NEUTRAL, selected: null },
     profiles: [], tasks: [], assignments: [], completions: []
   };
 }
@@ -1109,6 +1112,7 @@ function normalize(o) {
   d.settings.pinHash = typeof s.pinHash === 'string' ? s.pinHash : null;
   d.settings.pinSalt = typeof s.pinSalt === 'string' ? s.pinSalt : '';
   d.settings.piggyFull = +s.piggyFull > 0 ? +s.piggyFull : 20;
+  d.settings.calColor = COLORS.indexOf(s.calColor) >= 0 ? s.calColor : NEUTRAL;
   d.settings.selected = s.selected || null;
   var seen = {};
   d.profiles = o.profiles.filter(function (p) { return p && p.id && !seen[p.id] && (seen[p.id] = 1); }).map(function (p, i) {
@@ -3135,7 +3139,7 @@ function evKids(ev) {
 }
 function evStyle(ev, extra) {
   var st = extra || {}, cols = evKids(ev).map(function (p) { return p.color; });
-  st['--pc'] = cols[0] || NEUTRAL;
+  st['--pc'] = cols[0] || data.settings.calColor || NEUTRAL;
   if (cols.length > 1) st['background-image'] = 'linear-gradient(90deg,' + cols.map(function (c, i) {
     return shades(c)[1] + ' ' + Math.round(100 * i / cols.length) + '%,' + shades(c)[1] + ' ' + Math.round(100 * (i + 1) / cols.length) + '%';
   }).join(',') + ')';
@@ -3407,6 +3411,13 @@ function calSettingsSection(rebuild) {
     h('div', { class: 'row' }, modes.map(function (mm) {
       return h('button', { class: 'chip calmode' + (d.mode === mm[0] ? ' on' : ''), onclick: function () { d.mode = mm[0]; rebuild(); } }, mm[1]);
     }))]);
+  sec.appendChild(h('div', { class: 'lbl' }, 'Farbe für allgemeine Termine (ohne Namen eines Kindes)'));
+  sec.appendChild(h('div', { class: 'row calcolors' }, COLORS.map(function (c, i) {
+    var on = (data.settings.calColor || NEUTRAL) === c;
+    return h('button', { class: 'colorbtn' + (on ? ' on' : ''), style: { background: shades(c)[0] }, 'aria-pressed': on ? 'true' : 'false',
+      'aria-label': ['Rot', 'Blau', 'Grün', 'Violett', 'Orange', 'Pink', 'Türkis', 'Grau'][i],
+      onclick: function () { data.settings.calColor = c; save(); cal.views.slice().forEach(function (fn) { fn(); }); rebuild(); } }, on ? icon('check', 22) : null);
+  })));
   if (d.mode === 'ics' || d.mode === 'worker') {
     urlInp = h('input', { class: 'inp calurl', type: 'url', value: d.url, placeholder: d.mode === 'worker' ? 'https://familienkalender.xxx.workers.dev' : 'https://…/kalender.ics', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
       oninput: function () { d.url = urlInp.value; } });

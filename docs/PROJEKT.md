@@ -18,7 +18,7 @@ fester Qualitätsstandard: im Dauerbetrieb zuverlässig, gut lesbar, für Kinder
 ## Woran gerade gearbeitet wird
 | Aufgabe | Branch | Dateien | Seit |
 |---|---|---|---|
-| derzeit nichts | | | |
+| 2.2: Farbe für allgemeine Termine, heute deutlicher, wartet auf Freigabe für `main` | `apt/zen-faraday-w9l6k1` | `index.html`, `tests/views.test.js` | 02.01.2027 |
 
 ## So ist die App aufgebaut (ab 2.0)
 - Start mit der Kalenderwoche, umschaltbar auf Monat. Ohne verbundenen Kalender startet die App mit den Aufgaben.
@@ -33,7 +33,8 @@ fester Qualitätsstandard: im Dauerbetrieb zuverlässig, gut lesbar, für Kinder
 - Symbole: gespeichert bleibt das Emoji, `TASK_ICONS` zeigt dazu ein Liniensymbol (meist Lucide, ISC-Lizenz). Eigene Zeichen bleiben unverändert.
 - Handy: Tagesleiste und ein Kreis je Aufgabe, direkt antippen hakt ab. Details unter „Aufgaben verwalten“.
 - Personenleiste mit Fortschrittsring und Zahl, in den Aufgaben zugleich Spaltenkopf. Antippen zeigt nur diese Person. Pins gibt es nicht mehr.
-- Steht der Name eines Kindes im Termintitel, bekommt der Termin dessen Farbe, sonst neutral grau.
+- Steht der Name eines Kindes im Termintitel, bekommt der Termin dessen Farbe, sonst die Farbe für allgemeine Termine
+  (ab 2.2 unter Optionen → Kalender, Vorgabe Grau, in Backups enthalten).
 - Profilfotos unter Optionen, verkleinert und nur lokal gespeichert, in Backups enthalten.
 - Tests: `app` (Regeln, PIN, Sparen), `calendar` (Termine), `views` (Ansichten, Fotos), `worker`.
 
@@ -61,6 +62,7 @@ einen Fahrplan mit prüfbaren Kriterien. **Es ist ein Vorschlag.** Verbindlich w
 | 01.01.2027 | Überarbeitetes Design freigegeben (2.1): Farbe steht nur für Personen, Auswahl und Uhrzeit dunkel, Termine hell ohne Streifen |
 | 01.01.2027 | 2.1: Liniensymbole statt Emojis, breite Heute-Spalte, Punkte für vergangene Tage, „Rückgängig“, Sparen als eigene Seite |
 | 01.01.2027 | Beruflicher Microsoft-365-Kalender soll als persönlicher Kalender dazukommen |
+| 02.01.2027 | Gewünscht: Farbe für allgemeine Termine wählbar, heutiger Tag im Kalender deutlicher als mit Grau (Umsetzung 2.2: dunkler Kopf und Rahmen) |
 
 ## Plan
 1. Version 2.1 auf dem echten iPad 4 prüfen
@@ -103,6 +105,7 @@ Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`)
 ## Verlauf
 | Version | Inhalt |
 |---|---|
+| 2.2 | Farbe für allgemeine Termine wählbar, heute im Kalender dunkel gerahmt (noch nicht live) |
 | 2.1 | Überarbeitetes Design: Farbe nur für Personen, Liniensymbole, breite Heute-Spalte, „Rückgängig“, Sparen als Seite |
 | 2.0 | Neues Design: Kalender als Hauptansicht, Menü, Personenleiste, Profilfotos |
 | 1.14 | Tagesansicht, wenn die Woche nicht neben den Kalender passt |
