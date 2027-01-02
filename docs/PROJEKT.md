@@ -10,7 +10,7 @@ Es ist ein privates Familienprojekt und soll **nicht kommerziell** werden. Anges
 fester Qualitätsstandard: im Dauerbetrieb zuverlässig, gut lesbar, für Kinder leicht bedienbar, jede Änderung getestet.
 
 ## Aktueller Stand
-- **Live:** Version 2.1 auf `main`, überarbeitetes Design, https://marcohallister.github.io/FamilyDashboard/
+- **Live:** Version 2.2 auf `main`, überarbeitetes Design, https://marcohallister.github.io/FamilyDashboard/
 - **Geräte:** iPad 4 (iOS 10.3.3) mit Geführtem Zugriff, Fire HD 8 mit Fully Kiosk, iPhone
 - **Kalender:** Der Worker (`worker/worker.mjs`) ist bei Cloudflare angelegt und erreicht iCloud, hat aber zuletzt keinen
   Kalender erkannt. Nächster Schritt: aktuelle Fassung einspielen und die Diagnosemeldung auswerten.
@@ -18,7 +18,7 @@ fester Qualitätsstandard: im Dauerbetrieb zuverlässig, gut lesbar, für Kinder
 ## Woran gerade gearbeitet wird
 | Aufgabe | Branch | Dateien | Seit |
 |---|---|---|---|
-| 2.2: Farbe für allgemeine Termine, heute deutlicher, wartet auf Freigabe für `main` | `apt/zen-faraday-w9l6k1` | `index.html`, `tests/views.test.js` | 02.01.2027 |
+| derzeit nichts | | | |
 
 ## So ist die App aufgebaut (ab 2.0)
 - Start mit der Kalenderwoche, umschaltbar auf Monat. Ohne verbundenen Kalender startet die App mit den Aufgaben.
@@ -62,10 +62,10 @@ einen Fahrplan mit prüfbaren Kriterien. **Es ist ein Vorschlag.** Verbindlich w
 | 01.01.2027 | Überarbeitetes Design freigegeben (2.1): Farbe steht nur für Personen, Auswahl und Uhrzeit dunkel, Termine hell ohne Streifen |
 | 01.01.2027 | 2.1: Liniensymbole statt Emojis, breite Heute-Spalte, Punkte für vergangene Tage, „Rückgängig“, Sparen als eigene Seite |
 | 01.01.2027 | Beruflicher Microsoft-365-Kalender soll als persönlicher Kalender dazukommen |
-| 02.01.2027 | Gewünscht: Farbe für allgemeine Termine wählbar, heutiger Tag im Kalender deutlicher als mit Grau (Umsetzung 2.2: dunkler Kopf und Rahmen) |
+| 02.01.2027 | 2.2 freigegeben: Farbe für allgemeine Termine wählbar, heutiger Tag im Kalender mit dunklem Kopf und Rahmen statt Grau |
 
 ## Plan
-1. Version 2.1 auf dem echten iPad 4 prüfen
+1. Version 2.2 auf dem echten iPad 4 prüfen
 2. iCloud-Kalender fertig verbinden (aktuellen Worker einspielen, Diagnose auswerten)
 3. Zweiten Kalender ergänzen: beruflicher Microsoft-365-Kalender als persönlicher Kalender
 
@@ -90,7 +90,7 @@ Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`)
       outlook.office.com → Zahnrad → Kalender → Freigegebene Kalender → „Kalender veröffentlichen“, nur Verfügbarkeit, ICS-Link.
       Fehlt der Abschnitt, ist es vermutlich von der Firma gesperrt: IT um Freigabe bitten.
       Den Link nie in Chat oder Repo schreiben, nur als Secret im Worker.
-- [ ] **Version 2.1 auf dem iPad 4 ansehen**, Profilfotos unter Optionen neu hinzufügen.
+- [ ] **Version 2.2 auf dem iPad 4 ansehen**, Profilfotos unter Optionen neu hinzufügen.
 
 ## Zum beruflichen Kalender (gewünscht, noch nicht gebaut)
 - Weg: in Outlook als ICS-Link veröffentlichen, der Worker ruft ihn zusätzlich zu iCloud ab. Der Link gehört nur als Secret in den Worker.
@@ -105,7 +105,7 @@ Vorgeschlagen, **noch nicht freigegeben** (Details und Kriterien in `DESIGN.md`)
 ## Verlauf
 | Version | Inhalt |
 |---|---|
-| 2.2 | Farbe für allgemeine Termine wählbar, heute im Kalender dunkel gerahmt (noch nicht live) |
+| 2.2 | Farbe für allgemeine Termine wählbar, heute im Kalender dunkel gerahmt |
 | 2.1 | Überarbeitetes Design: Farbe nur für Personen, Liniensymbole, breite Heute-Spalte, „Rückgängig“, Sparen als Seite |
 | 2.0 | Neues Design: Kalender als Hauptansicht, Menü, Personenleiste, Profilfotos |
 | 1.14 | Tagesansicht, wenn die Woche nicht neben den Kalender passt |
